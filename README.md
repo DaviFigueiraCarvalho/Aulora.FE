@@ -34,3 +34,8 @@ Nenhum hex fora de `src/theme/tokens.ts`.
 
 ## Estado
 Fase 1: só o protótipo descartável do mapão (`src/prototype/`, rota `/prototipo`) e o teste de banco local (`/prototipo-sqlite`). Ver `docs/decisoes.md`, `FRONTEND_STATUS.md`, `GAPS.md`.
+
+## Design system (Fase 2)
+- Componentes em `src/ui` (importe de `@/ui`); tokens e tema em `src/theme`. Contexto de produto e de design: `PRODUCT.md` e `DESIGN.md`.
+- Galeria de componentes (só em desenvolvimento): `/galeria`, em claro/escuro e com dois pares de marca.
+- Componente novo com cor nova: acrescente o par em `src/ui/paresDeCor.ts`; `npm test` valida o contraste AA em 4 pares de marca × claro/escuro.

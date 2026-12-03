@@ -14,6 +14,11 @@ export function media(notas: readonly Nota[]): number | null {
   return Math.round((v.reduce((a, b) => a + b, 0) / v.length) * f) / f;
 }
 
+/** Média lançada direto prevalece sobre a calculada; apagá-la volta ao cálculo das atividades. */
+export function mediaFinal(notas: readonly Nota[], direta: Nota): number | null {
+  return direta ?? media(notas);
+}
+
 export function frequencia(faltas: number, aulas: number): number {
   return aulas <= 0 ? 100 : Math.round((1 - faltas / aulas) * 1000) / 10;
 }

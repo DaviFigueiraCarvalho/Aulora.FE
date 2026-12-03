@@ -2,11 +2,17 @@
 
 | Feature (Mapa) | Estado | Verificado |
 |---|---|---|
-| 1. Setup (Expo, Router, NativeWind, lint, Vitest, scripts) | Feito | typecheck, lint, 13 testes e `build:web` verdes; bundle Android compila |
-| 1. Cliente da API gerado (`gen:api`) | Script pronto; `api.json`/`schema.d.ts` pendentes | Não (backend fora do ar) |
-| Tokens bicolor + contraste AA + escuro (`src/theme`) | Mínimo feito (Fase 2 refina) | Testes de contraste (claro/escuro) |
-| 2. Protótipo do mapão (`src/prototype`, descartável) | Feito | Web em Chrome (390/1024/1600 px); nativo NÃO verificado |
-| Teste de banco local (expo-sqlite) | Feito (descartável) | Web/wasm OK; nativo NÃO verificado |
+| 1. Setup (Expo, Router, NativeWind, lint, Vitest, scripts) | Feito | typecheck, lint, testes e `build:web` verdes; bundle Android compila |
+| 1. Cliente da API gerado (`gen:api`) | Script pronto; `api.json`/`schema.d.ts` pendentes | Não (fase 3) |
+| 2. Protótipo do mapão e do diário (`src/prototype`, descartável) | Feito (mapão com colunas definidas pela escola e média direta; diário com edição de falta/conteúdo e "nova aula" com todos presentes) | Web em Chrome; nativo NÃO verificado |
+| 3. Tokens bicolor (escala, estados, texto sobre cor, escuro, tipografia, elevação, movimento, breakpoints) | Feito | Testes de contraste AA em 4 pares de marca × claro/escuro |
+| 3. `ThemeProvider` (par do ambiente; tema da escola via `definirEscola`; claro/escuro/sistema) | Feito | Testes de `resolverMarca`/`resolverEsquema`; a galeria usa dois pares via props; `definirEscola` em tempo de execução NÃO foi exercitado em tela; **nenhum endpoint consome o tema ainda (fase 3)** |
+| 3. Biblioteca `src/ui` (Tela, Superficie, Texto, Botao, Campo, Select=SmartSelect, Caixa, Chave, Toast, Dialogo, ConfirmDialog, EstadoVazio, EstadoErro, Carregando, BannerOffline) | Feito | Galeria `/galeria` (dev) em 390 px e 1500 px, sem erro de console e sem rolagem horizontal; contraste testado |
+| 3. Base da grade (`ui/grade`: Grade, CelulaEditavel, ColunaFixa) | Feito, sem dados reais | Galeria; o mapão real (fase 6) a usa |
+| `PRODUCT.md` e `DESIGN.md` | Criados (PRODUCT.md **inferido**, a confirmar pelo dono) | — |
 
-Rotas: `/` → `/prototipo`, `/prototipo-sqlite`. Sem login nem API (fases 3+).
-Decisão de stack: **recomendada, não final** — ver `docs/decisoes.md`.
+**Pré-condição da Fase 2 (stack confirmada):** NÃO estava confirmada (ver `docs/decisoes.md`: falta teste em Android/iOS reais e com professor). A fila foi liberada pelo dono mesmo assim; a Fase 2 seguiu, e a confirmação continua pendente.
+
+**Verificação:** `typecheck`, `lint`, 38 testes, `expo export --platform web` e `expo export --platform android` (apenas bundle). Nativo (iOS/Android) **NÃO verificado**: sem aparelho/emulador. Leitor de tela, teclado nativo e fonte ajustável do sistema NÃO testados; só rótulos, papéis e estados de acessibilidade foram definidos em código.
+
+Rotas: `/` → `/prototipo`, `/prototipo-sqlite`, `/diario`, `/galeria` (só em desenvolvimento). Sem login nem API (fases 3+).

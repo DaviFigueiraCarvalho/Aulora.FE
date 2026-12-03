@@ -12,10 +12,8 @@ export const ALUNOS = [
   "Tiago Pacheco", "Valentina Borges", "Vinícius Neves", "Yasmin Lopes", "Yuri Salgado",
 ] as const;
 
-export const AVALIACOES = [
-  "Prova 1", "Prova 2", "Trabalho 1", "Seminário", "Atividade 1", "Atividade 2",
-  "Prova 3", "Trabalho 2", "Atividade 3", "Simulado", "Particip.", "Recup.",
-] as const;
+// Definidas pela ESCOLA para o período (o professor só lança notas). No real virão da API.
+export const AVALIACOES = ["Av1", "Trabalho", "Simulado", "Av2"] as const;
 
 export const TURMAS = ["7º A", "7º B"] as const;
 export const DISCIPLINAS = ["Matemática", "Português", "Ciências"] as const;
@@ -23,9 +21,9 @@ export const PERIODOS = ["1º bim.", "2º bim.", "3º bim.", "4º bim."] as cons
 export const AULAS_NO_PERIODO = 40;
 
 export interface Selecao { turma: number; disciplina: number; periodo: number }
-export interface Linha { notas: Nota[]; faltas: number }
+export interface Linha { notas: Nota[]; mediaDireta: Nota; faltas: number }
 
-function gerador(semente: number) {
+export function gerador(semente: number) {
   let a = semente >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -39,14 +37,18 @@ function gerador(semente: number) {
 /** Mesma seleção → mesmos dados. Alguns alunos vão mal de propósito para exercitar os destaques. */
 export function gerarLinhas(s: Selecao): Linha[] {
   const rnd = gerador((s.turma + 1) * 1009 + (s.disciplina + 1) * 131 + (s.periodo + 1) * 17);
-  const lancadas = 7 + s.periodo; // quanto mais avançado o período, mais colunas lançadas (máx. 10 de 12)
-  return ALUNOS.map(() => {
+  const lancadas = 2 + s.periodo; // quanto mais avançado o período, mais colunas lançadas
+  return ALUNOS.map((_, i) => {
     const nivel = rnd();
     const base = nivel < 0.18 ? 3.5 + rnd() * 2 : 5.8 + rnd() * 4;
     const notas: Nota[] = AVALIACOES.map((_, c) =>
-      c < Math.min(lancadas, 10) ? Math.min(10, Math.max(0, Math.round((base + (rnd() - 0.5) * 2.4) * 10) / 10)) : null,
+      c < lancadas ? Math.min(10, Math.max(0, Math.round((base + (rnd() - 0.5) * 2.4) * 10) / 10)) : null,
     );
     const faltas = rnd() < 0.15 ? 11 + Math.floor(rnd() * 5) : Math.floor(rnd() * 7);
-    return { notas, faltas };
+    // Alguns alunos têm só a média lançada direto, sem atividades.
+    if (i % 9 === 4) {
+      return { notas: notas.map(() => null), mediaDireta: Math.round(Math.min(10, base) * 10) / 10, faltas };
+    }
+    return { notas, mediaDireta: null, faltas };
   });
 }

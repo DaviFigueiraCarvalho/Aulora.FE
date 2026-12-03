@@ -12,3 +12,18 @@
 10. Sem Filetree completa: só pastas usadas (`app`, `src/theme`, `src/prototype`, `src/api`(vazia), `docs`).
 11. `.git` pré-existente em `Aulora.App`; nada commitado.
 12. Valores de domínio no protótipo (nota 10, média 6, freq. 75%, 1 casa) vêm das decisões do dono e estão fixos só em `src/prototype/calculo.ts` (descartável); no real virão da API.
+
+# Gaps e padrões aplicados (Fase 2)
+
+1. **Stack não confirmada** em aparelho real (pré-condição da fase): seguimos por ordem do dono; registrado em `FRONTEND_STATUS.md`.
+2. `PRODUCT.md` foi **inferido** dos documentos (a entrevista do `init` não pôde ser respondida numa execução automática). Confirmar com o dono.
+3. `DESIGN.md` sem arquivo-sidecar de tokens do impeccable (só o documento); gerar com `impeccable document` interativo se precisar do painel live.
+4. **Tema da escola**: `definirEscola` está pronto e testado, mas nada o alimenta; o contrato (logo, nome, favicon, par de cores) é assumido em `ENDPOINTS_PENDENTES.md` e liga na fase 3.
+5. **BannerOffline** é só apresentação: a detecção de rede (e a contagem de pendentes) vem na fase 7.
+6. **Select**: é o `SmartSelect` do ICR (decisão registrada); ele dimensiona por `flex-basis`, então em coluna precisa de um contêiner em linha (documentado na galeria).
+7. **Fonte**: sistema (sem fonte própria nem download); decisão deliberada para tarefa em celular de entrada. Sem logo.
+8. Destaque `#FFFFFF` (decisão do dono) continua branco: só preenche sobre a principal; como traço usa `destaqueTraco`. Confirmar se é intencional.
+9. **Contraste**: o teste achou e corrigimos a principal usada como texto (novo `principalTexto`) e o texto do botão primário no escuro durante hover/pressed.
+10. `theme/contraste.ts` contém os polos `#000000`/`#ffffff` do cálculo; é parte do tema, não de telas.
+11. Acessibilidade verificada só em código/web; leitor de tela, `accessibilityLiveRegion` no nativo e fonte ajustável precisam de aparelho. Em web a fonte é px fixo (não acompanha a escala do navegador).
+12. Sem testes de renderização de componente (sem React Native Testing Library, para não somar dependência): os testes cobrem as cores/estados (funções puras) e a lógica de tema.

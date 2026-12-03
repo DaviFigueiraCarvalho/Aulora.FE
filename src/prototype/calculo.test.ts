@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { formatarNota, frequencia, lerFalta, lerNota, limiteFaltas, media } from "./calculo";
+import { formatarNota, frequencia, lerFalta, lerNota, limiteFaltas, media, mediaFinal } from "./calculo";
 
 describe("cálculo do protótipo", () => {
   it("média ignora vazios e arredonda em 1 casa", () => {
     expect(media([null, null])).toBeNull();
     expect(media([7, null, 5])).toBe(6);
     expect(media([6, 6, 7])).toBe(6.3);
+  });
+  it("média direta prevalece; sem ela, calcula das atividades", () => {
+    expect(mediaFinal([7, 5], 9)).toBe(9);
+    expect(mediaFinal([7, 5], null)).toBe(6);
+    expect(mediaFinal([null], null)).toBeNull();
   });
   it("frequência e limite de faltas (75%)", () => {
     expect(limiteFaltas(40)).toBe(10);

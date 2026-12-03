@@ -34,6 +34,12 @@ export function misturar(a: string, b: string, t: number): string {
   return rgbParaHex([0, 1, 2].map((i) => x[i]! + (y[i]! - x[i]!) * t) as Rgb);
 }
 
+/** `#RRGGBB` + alfa → `rgba(...)` (sombras e véus translúcidos). */
+export function comAlfa(hex: string, a: number): string {
+  const [r, g, b] = hexParaRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+
 /**
  * Escurece (ou clareia) `fg` até atingir `min` contra `bg`. Retorna o tom ajustado
  * e se houve ajuste, para o chamador avisar no log de desenvolvimento.
