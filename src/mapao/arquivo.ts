@@ -8,3 +8,6 @@ export async function entregarArquivo(nome: string, bytes: ArrayBuffer, mime: st
   f.write(new Uint8Array(bytes));
   await shareAsync(f.uri, { mimeType: mime, dialogTitle: nome });
 }
+
+/** Rótulo do botão que entrega um arquivo: no celular abre a folha de compartilhar. */
+export const ROTULO_ENTREGA = "Compartilhar PDF";

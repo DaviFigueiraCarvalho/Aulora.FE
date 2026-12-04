@@ -29,6 +29,8 @@ export const ligarSessao = (s: LigacaoSessao | null) => { sessao = s; };
 
 export interface Opcoes {
   corpo?: unknown;
+  /** Upload multipart (ex.: CSV de importação); o navegador/RN define o Content-Type com o boundary. */
+  form?: FormData;
   consulta?: Record<string, string | number | boolean | null | undefined>;
   sinal?: AbortSignal;
   /** `false`: sem Bearer e sem renovação (login, refresh, logout, rotas públicas). */
@@ -72,14 +74,14 @@ async function enviar(metodo: string, caminho: string, op: Opcoes): Promise<Resp
   const q = Object.entries(op.consulta ?? {}).filter(([, v]) => v != null && v !== "");
   const url = API_URL + caminho + (q.length ? "?" + new URLSearchParams(q.map(([k, v]) => [k, String(v)])).toString() : "");
   const h: Record<string, string> = { Accept: "application/json" };
-  if (op.corpo !== undefined) h["Content-Type"] = "application/json";
+  if (op.corpo !== undefined && !op.form) h["Content-Type"] = "application/json";
   const token = op.auth === false ? null : sessao?.token();
   if (token) h.Authorization = `Bearer ${token}`;
   if (op.cookie) h[CABECALHO_CLIENTE] = "web";
   try {
     return await fetch(url, {
       method: metodo, headers: h, signal: op.sinal,
-      body: op.corpo === undefined ? undefined : JSON.stringify(op.corpo),
+      body: op.form ?? (op.corpo === undefined ? undefined : JSON.stringify(op.corpo)),
       credentials: op.cookie ? "include" : "omit",
     });
   } catch (e) {

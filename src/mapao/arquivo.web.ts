@@ -5,3 +5,6 @@ export async function entregarArquivo(nome: string, bytes: ArrayBuffer, mime: st
   a.href = url; a.download = nome; a.click();
   URL.revokeObjectURL(url);
 }
+
+/** No navegador o PDF baixado também é o caminho de impressão. */
+export const ROTULO_ENTREGA = "Baixar PDF para imprimir";

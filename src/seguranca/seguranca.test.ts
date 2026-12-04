@@ -107,8 +107,8 @@ describe("dado pessoal fora de logs, URLs e mensagens", () => {
     }
   });
   it("sem CSV/Excel montado no cliente (exportação é arquivo do backend)", () => {
-    // salvarArquivo e mapao/arquivo só entregam ao usuário o arquivo que o servidor gerou (não monta CSV).
-    for (const f of prod.filter((x) => !/salvarArquivo|mapao[\\/]arquivo/.test(x))) expect(readFileSync(f, "utf8"), f).not.toMatch(/text\/csv|new Blob\(|\.csv/);
+    // salvarArquivo e mapao/arquivo só entregam o arquivo do servidor; gestao/escolherArquivo só ESCOLHE um CSV do aparelho para enviar (não monta CSV).
+    for (const f of prod.filter((x) => !/salvarArquivo|mapao[\\/]arquivo|gestao[\\/]escolherArquivo/.test(x))) expect(readFileSync(f, "utf8"), f).not.toMatch(/text\/csv|new Blob\(|\.csv/);
   });
   it("token e dados de aluno não são colocados em localStorage/AsyncStorage", () => {
     for (const f of prod) {

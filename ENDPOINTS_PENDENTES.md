@@ -60,3 +60,15 @@ Nenhum contrato assumido na Fase 1 (nenhuma tela consome a API).
 - **Pedido — nome de turma/disciplina e do aluno na resposta de `/sync/avisos`** (hoje só `alvoId` e `matriculaId`): o aviso de outro aparelho aparece com texto genérico ("Nota", "Chamada").
 - **Pedido — operações offline para desfazer nota, média direta e correção da gestão**: só existem online; no celular sem rede o botão "Desfazer nota" some.
 - **Pedido — `ClientUpdatedAtUtc` com o relógio**: o servidor já rejeita relógio adiantado (> 5 min). O app corrige a hora do lançamento pelo deslocamento medido na última resposta do servidor (`servidorEmUtc`); se nunca falou com o servidor naquela sessão, usa o relógio do aparelho.
+
+## Fase 8 — Documentos, painel, usuários, assinatura, importação, pagamentos
+Nada novo foi chamado fora do OpenAPI. Pedidos e lacunas (confirmado × assumido):
+- **CONFIRMADO**: todos os endpoints listados em `API_COVERAGE.md` (Fase 8) existem no `api.json`.
+- **Painel — época de fechamento**: o prompt pede a ata de resultados finais em destaque "na época de fechamento", mas o `/painel` não informa isso e o cliente não pode calcular. Hoje a ata é atalho secundário. Pedido: campo `epocaFechamento` (bool) no `PainelResponse`. Tela: Painel.
+- **Pagamentos — nome do aluno**: `MensalidadeResponse` só traz `alunoId`; o app busca o nome com `GET /alunos/{id}` (até 20 chamadas por página; traz CPF na resposta, que o app não usa). Pedido: `alunoNome` na mensalidade.
+- **Configurações — restaurar o padrão**: não há "remover valor da escola"; o app envia o valor padrão como valor da escola (a origem passa a "escola"). Pedido: `DELETE /configuracoes/{chave}` ou `valor: null` = herdar. Tipos "lista/escolha" do prompt não existem no registro (`Texto|Inteiro|Booleano|Cor|Url`); tipo desconhecido aparece como texto.
+- **Configurações — logo/favicon**: continuam URL https digitada (upload é a pendência da Fase 10).
+- **Usuários — desativado por**: só `desativadoPorId`; o app busca o nome com `GET /users/{id}`. Pedido: `desativadoPorNome`. A edição mostra o escopo atual como "Turma nº 12 (atual)" porque `FuncaoEscopoDto` só tem o id; pedido: nome do escopo.
+- **Auditoria**: `/auditoria` exige Diretor (TI recebe 403 com mensagem; o item de menu continua visível para a Direção/TI porque o perfil é o mesmo).
+- **Minha assinatura**: "link de pagamento" = `pixCopiaECola` da fatura aberta (não há URL de checkout).
+- **Importação**: o contrato não devolve o relatório como arquivo; o app lista as linhas com erro na tela. Os modelos de CSV (colunas) vêm do texto do controller, escritos em `regras.ts` (`ROTULO_IMPORTACAO`); pedido: `GET /importacoes/{tipo}/modelo`.

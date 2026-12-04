@@ -72,3 +72,19 @@ Não consumidos: `GET /resultados-periodo` (o `/mapao` já traz média e situaç
 | GET `/sync/avisos` | Conflitos do próprio usuário (inclusive de outro aparelho) viram aviso em Pendentes | rede: tenta no próximo ciclo |
 | GET `/sync/turmas`, `/sync/alunos`, `/sync/avaliacoes` | Delta (`desde` = cursor guardado); cache cifrado no aparelho; cursor só avança após gravar | idem |
 Não consumido: `cacheDias` da resposta (o prazo de 14 dias vem de `EXPO_PUBLIC_CACHE_OFFLINE_DIAS`).
+
+## Fase 8 — Documentos, painel, usuários, assinatura, configurações, importação, pagamentos
+| Endpoint | Tela / uso | Tratamento de erros |
+|---|---|---|
+| GET `/painel?anoLetivoId` | Painel da secretaria: total, alunos por turma e por turno (nada calculado aqui) | erro com retry; 403 mensagem do servidor |
+| POST `/documentos` | Emitir os 7 tipos; prévia do conteúdo congelado | 422 (regra: ex. transferência exige aluno Transferido) mostrada na tela; 403/404 idem |
+| GET `/documentos`, `/documentos/{id}` | Histórico de emitidos (filtro por tipo) e prévia | erro com retry |
+| GET `/documentos/{id}/pdf` | Web: baixa (e imprime pelo navegador); nativo: folha de compartilhar | toast com a mensagem do erro |
+| GET/POST/PUT `/users`, `/users/{id}`; POST `.../desativar`, `.../reativar`, `.../redefinir-senha` | Direção/TI: lista de ativos/desativados com autor e data, criar, editar funções, desativar com motivo, reativar, redefinir senha. Sem excluir | 403 (camada), 409, 422 por campo ou geral; senha limpa após envio |
+| GET `/auditoria` | Direção: lista paginada com filtros (busca, entidade, ação, datas); antes/depois sob demanda | erro com retry; 403 (TI não lê) |
+| GET `/cobranca/assinatura`, `/cobranca/faturas` | Minha assinatura (Direção): plano, situação, vencimento, faturas, Pix copia e cola, aviso de atraso/somente leitura | 404 = "sem assinatura"; erro com retry |
+| GET/PUT `/configuracoes` | Configurações da escola, uma tela dirigida pelo registro (tipo, limites, origem, editável); só envia o que mudou | 422 mapeado ao campo quando a mensagem começa por `chave:`; senão erro geral |
+| POST `/importacoes/{tipo}?simular` | Importação CSV: simular, depois confirmar; erros por linha | 413/422 mostrados; linhas boas gravadas na confirmação |
+| GET `/exportacoes/escola` | Exportar todos os dados (zip), só Direção/TI | toast com o erro |
+| GET/POST `/pagamentos`, POST `/pagamentos/{id}/pagar` | Lista com filtro, lançar mensalidade, registrar pagamento (módulo financeiro) | 409/422 no diálogo |
+Reaproveitados: `/alunos`, `/turmas`, `/segmentos`, `/series`, `/disciplinas`, `/esquemas-periodos` (seletores).

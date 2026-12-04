@@ -107,3 +107,16 @@
 9. **Leitura offline é "o que já foi visto"** (cache por tela: Hoje, Chamada, Notas) mais turmas/alunos/avaliações do delta (alunos usados na chamada). Mapão offline e aulas ainda não vistas: contrato pendente (ver `ENDPOINTS_PENDENTES.md`).
 10. **Configuração**: `cacheDias` do servidor não é usado; vale o do ambiente.
 11. **Página de configurações**: a sincronização (última vez, "Sincronizar agora") está no menu da conta; não existe tela de configurações separada para o professor.
+
+# Gaps e padrões aplicados (Fase 8)
+
+1. **Sem verificação visual**: não há API com banco; nenhuma tela da fase foi vista em navegador/aparelho (celular estreito e web largo NÃO inspecionados). `critique/polish/adapt/harden` foram aplicados por revisão de código (estados vazio/erro/carregando em toda lista, alvos ≥ 44 px, rótulos de acessibilidade, erros por campo). Nativo NÃO executado.
+2. **Ata de resultados finais em destaque na época de fechamento**: sem sinal do servidor (ver ENDPOINTS_PENDENTES.md); aplicado o padrão seguro: atalho secundário sempre visível.
+3. **Painel só para a secretaria**: o backend só libera `/painel` para Direção, TI e Secretaria; a Coordenação segue com "Em construção" no início, e a Direção mantém "Resultados" (fora desta fase).
+4. **Documentos para a Direção**: o backend libera `/documentos` só para Diretor e Secretaria (TI recebe 403). Item "Documentos" foi adicionado à Direção; para TI a mensagem do servidor aparece na tela.
+5. **Dependências novas**: `expo-document-picker` (escolher o CSV no aparelho; no web usa `<input type=file>` em `.web.ts`) e `expo-clipboard` (copiar o Pix). Ambas oficiais do Expo, versões fixadas pelo `expo install`.
+6. **Prévia de tema** (Configurações): mostra o par digitado nos dois modos usando `criarTokens`; a escola só vê o tema salvo no próximo acesso (`/public/tema` é lido antes do login).
+7. **Camadas**: o app só oferece funções abaixo da camada de quem cria (Direção/TI: Professor, Secretaria, Coordenação). Professor escolhe escopo Turma, Série ou Disciplina; Coordenação, Segmento; Secretaria, Escola. A mesma pessoa pode ter várias funções (decisão do dono).
+8. **Desativar** exige motivo (mínimo 3 caracteres) no app; o servidor decide o resto. Não há botão de excluir em lugar nenhum.
+9. **Importação**: sempre simula antes de gravar; se houver linhas com erro, a confirmação avisa que só as corretas serão gravadas.
+10. **Plano "somente leitura"** é exibido a partir de `somenteLeitura` da assinatura; o bloqueio das ações nas outras telas continua sendo do servidor (403 com mensagem).

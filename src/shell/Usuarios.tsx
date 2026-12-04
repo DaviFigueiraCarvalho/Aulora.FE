@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { mensagemDeErro } from "@/api/client";
-import { auditoriaDeUsuario, listarUsuarios, redefinirSenhaDeUsuario, type RegistroAuditoria, type Usuario } from "@/api/seguranca";
+import { auditoriaDeUsuario, redefinirSenhaDeUsuario, type RegistroAuditoria, type Usuario } from "@/api/seguranca";
 import { SENHA_MINIMA } from "@/seguranca/regras";
-import { useTelaSensivel } from "@/seguranca/tela";
 import { espaco } from "@/theme/tokens";
-import { Botao, Campo, Carregando, Dialogo, EstadoErro, EstadoVazio, Superficie, Tela, Texto, useToast } from "@/ui";
+import { Botao, Campo, Dialogo, EstadoErro, Texto, useToast } from "@/ui";
 
 const quando = (iso?: string) => (iso ? new Date(iso).toLocaleString("pt-BR") : "");
 
 /** Montado só com um alvo (e `key` = id): o estado nasce limpo a cada pessoa. */
-function Redefinir({ usuario, onFechar }: { usuario: Usuario; onFechar: () => void }) {
+export function Redefinir({ usuario, onFechar }: { usuario: Usuario; onFechar: () => void }) {
   const toast = useToast();
   const [senha, setSenha] = useState("");
   const [motivo, setMotivo] = useState("");
@@ -53,44 +52,5 @@ function Redefinir({ usuario, onFechar }: { usuario: Usuario; onFechar: () => vo
         ) : null}
       </View>
     </Dialogo>
-  );
-}
-
-/** Direção: lista de usuários da escola e reset administrativo de senha (motivo obrigatório, auditado). */
-export function Usuarios() {
-  useTelaSensivel();
-  const [q, setQ] = useState("");
-  const [lista, setLista] = useState<Usuario[] | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [alvo, setAlvo] = useState<Usuario | null>(null);
-  const [n, setN] = useState(0);
-  const carregar = useCallback(() => setN((x) => x + 1), []);
-
-  useEffect(() => {
-    const ac = new AbortController();
-    const espera = setTimeout(() => {
-      setErro(null);
-      listarUsuarios(q.trim(), ac.signal).then((r) => setLista(r.items ?? [])).catch((e) => { if (!ac.signal.aborted) setErro(mensagemDeErro(e)); });
-    }, q ? 300 : 0);
-    return () => { clearTimeout(espera); ac.abort(); };
-  }, [q, n]);
-
-  return (
-    <Tela>
-      <Texto variante="titulo">Usuários</Texto>
-      <Campo rotulo="Buscar por nome ou usuário" value={q} onChangeText={setQ} autoCapitalize="none" />
-      {erro ? <EstadoErro mensagem={erro} onTentar={carregar} /> : lista === null ? <Carregando rotulo="Carregando usuários" /> : lista.length === 0 ? <EstadoVazio titulo="Nenhum usuário encontrado" /> : (
-        lista.map((u) => (
-          <Superficie key={u.id}>
-            <Texto variante="corpoForte">{u.nome}</Texto>
-            <Texto cor="textoSuave">{u.username}{u.isActive === false ? " · desativado" : ""}</Texto>
-            <View style={{ flexDirection: "row" }}>
-              <Botao rotulo="Redefinir senha" variante="secundario" descricao={`Redefinir senha de ${u.nome}`} desabilitado={u.isActive === false} onPress={() => setAlvo(u)} />
-            </View>
-          </Superficie>
-        ))
-      )}
-      {alvo ? <Redefinir key={alvo.id} usuario={alvo} onFechar={() => setAlvo(null)} /> : null}
-    </Tela>
   );
 }

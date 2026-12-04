@@ -25,7 +25,10 @@ export const NAV: Record<Exclude<Perfil, "professor">, ItemNav[]> = {
   ],
   direcao: [
     { secao: "mapao", rotulo: "Mapão e fechamento" },
+    { secao: "documentos", rotulo: "Documentos" },
     { secao: "usuarios", rotulo: "Usuários" },
+    { secao: "configuracoes", rotulo: "Configurações" },
+    { secao: "importacao", rotulo: "Importação e dados" },
     { secao: "minha-assinatura", rotulo: "Minha assinatura" },
     { secao: "auditoria", rotulo: "Auditoria" },
   ],

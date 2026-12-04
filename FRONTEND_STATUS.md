@@ -105,3 +105,16 @@ Validações: typecheck, lint, 123 testes, `expo export` web e android (bundle).
 | Relógio do aparelho errado | Simulado: depois de uma resposta do servidor a hora do lançamento é corrigida pelo deslocamento medido. Antes disso (primeira vez, sem rede) usa o relógio do aparelho; o servidor rejeita adiantado (> 5 min) e o item fica em "Relógio do aparelho" com "Tentar de novo". **Real: NÃO testado** |
 | Período fechado enquanto offline | Simulado: rejeitado fica visível com o motivo, não reenvia sozinho; "Tentar de novo" após reabrir. **Real: NÃO testado** |
 Dependências novas: nenhuma. Validações: typecheck, lint, 147 testes, `expo export` web e android (bundle). Nativo e inspeção visual (`critique/polish/adapt/harden`) aplicados por revisão de código, sem passagem visual: NÃO verificado em aparelho. Ver `GAPS.md` (Fase 7).
+
+## Fase 8 — Documentos, painel, usuários, assinatura, configurações, importação e pagamentos
+| Item | Estado | Verificado |
+|---|---|---|
+| Painel da secretaria (atalhos grandes: boletim e diário; secundários: ata de resultados, declaração, histórico, ata de matriculados; quadro de alunos por turno e turma do servidor) | Feito | Tipos/lint/build; tela NÃO vista |
+| Documentos: 7 tipos com as escolhas de cada um, aviso de documento congelado, prévia do conteúdo, PDF (web baixa/imprime, nativo compartilha), histórico filtrável | Feito | Regras testadas (campos por tipo, pedido); fluxo contra servidor NÃO |
+| Usuários (Direção/TI): ativos/desativados com autor e data, criar, editar (várias funções e escopo), desativar com motivo, reativar, redefinir senha; sem excluir; só camadas abaixo | Feito | Testes de camadas, validação e motivo; contra servidor NÃO |
+| Auditoria paginada e filtrável | Feito | NÃO vista |
+| Minha assinatura: plano, situação, vencimento, faturas, Pix, aviso de atraso e somente leitura | Feito | Teste do aviso; NÃO vista |
+| Configurações da escola: uma tela dirigida pelo registro, validação por tipo, restaurar padrão, erro do servidor por campo, prévia do tema | Feito | Testes de tipo/validação/itens alterados/prévia (contraste) |
+| Importação CSV (simular → confirmar, erros por linha) e exportação completa (zip) | Feito | Teste de erro parcial; NÃO com arquivo real |
+| Pagamentos (filtro, lançar, registrar pagamento) atrás do módulo financeiro | Feito | NÃO vista |
+Dependências novas: `expo-document-picker`, `expo-clipboard`. Validações: typecheck, lint, 161 testes, `expo export` web e android (bundle). Nativo e inspeção visual NÃO executados (ver `GAPS.md`, Fase 8). Administração da plataforma (L4) não está aqui: é o Aulora.Admin.
