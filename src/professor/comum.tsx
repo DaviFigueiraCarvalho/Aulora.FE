@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { ErroApi, mensagemDeErro } from "@/api/client";
+import { banco } from "@/offline/banco";
 import { useOnline } from "@/offline/useOnline";
 import { espaco } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
@@ -11,14 +12,14 @@ import { motivoDePeriodoFechado } from "./regras";
 /** Casas decimais da média na prévia. Vem do ambiente (padrão do dono: 1); o servidor é quem arredonda oficialmente. */
 export const CASAS = Math.max(0, Math.min(3, Number(process.env.EXPO_PUBLIC_NOTA_CASAS ?? 1) || 1));
 
-/** Tudo é online nesta fase: sem rede, avisa e o salvar fica desligado (a gravação offline vem na Fase 7). */
+/** Sem rede: no celular o lançamento fica salvo no aparelho; no navegador (nada é guardado) o salvar fica desligado. */
 export function AvisoSemRede() {
   const online = useOnline();
   if (online) return null;
   return (
     <Superficie tom="alt" accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Texto variante="corpoForte">Sem conexão</Texto>
-      <Texto cor="textoSuave">Para lançar chamada e notas é preciso estar online. Você ainda pode olhar o que já abriu.</Texto>
+      <Texto cor="textoSuave">{banco.persistente ? "Pode lançar chamada e notas normalmente: ficam salvas neste aparelho e vão para o servidor quando a internet voltar." : "Para lançar chamada e notas é preciso estar online. Você ainda pode olhar o que já abriu."}</Texto>
     </Superficie>
   );
 }

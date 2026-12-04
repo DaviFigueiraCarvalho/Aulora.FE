@@ -59,12 +59,13 @@ export function Carregando({ linhas = 3, rotulo = "Carregando" }: { linhas?: num
 }
 
 /** Faixa de sem conexão. Só apresenta: quem detecta a rede (Fase 7) decide `offline` e `pendentes`. */
-export function BannerOffline({ offline, pendentes = 0 }: { offline: boolean; pendentes?: number }) {
+export function BannerOffline({ offline, pendentes = 0, guardaNoAparelho = false }: { offline: boolean; pendentes?: number; guardaNoAparelho?: boolean }) {
   const t = useTema();
   if (!offline) return null;
   const txt = pendentes > 0
     ? `Sem conexão. ${pendentes} ${pendentes === 1 ? "lançamento aguarda" : "lançamentos aguardam"} envio e seguem salvos neste aparelho.`
-    : "Sem conexão. Por enquanto, lançar chamada e notas precisa de internet."; // Fase 7: a fila offline troca este texto
+    : guardaNoAparelho ? "Sem conexão. Chamada e notas ficam salvas neste aparelho e seguem quando a internet voltar."
+    : "Sem conexão. Para lançar chamada e notas é preciso internet.";
   return (
     <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ backgroundColor: t.avisoSuave, borderBottomWidth: 1, borderColor: t.aviso, paddingHorizontal: espaco.lg, paddingVertical: espaco.sm }}>
       <Texto variante="rotulo" cor="texto">{txt}</Texto>

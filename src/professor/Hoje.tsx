@@ -5,6 +5,7 @@ import { ErroApi, mensagemDeErro } from "@/api/client";
 import { aulasDoDia, criarAula, type Aula } from "@/api/professor";
 import { listarDisciplinas } from "@/api/pendente/turmaDisciplinas";
 import { obterTurma } from "@/api/secretaria";
+import { lerComCache } from "@/offline/motor";
 import { espaco, raio } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
 import { Botao, Campo, Dialogo, EstadoErro, EstadoVazio, Superficie, Tela, Texto } from "@/ui";
@@ -13,15 +14,15 @@ import { Escolha, Estado, buscaTurmas, useCarga, type Opcao } from "@/secretaria
 import { AvisoSemRede } from "./comum";
 import { horaCurta, isoLocal, lerHorario, proximaAula } from "./regras";
 
-export const irParaChamada = (r: ReturnType<typeof useRouter>, a: Aula) =>
-  r.push(`/professor/aula/${a.id}?turmaId=${a.turmaId}&data=${a.data ?? ""}` as Href);
+export const irParaChamada = (r: ReturnType<typeof useRouter>, a: Aula, turmaNome?: string) =>
+  r.push(`/professor/aula/${a.id}?turmaId=${a.turmaId}&data=${a.data ?? ""}${turmaNome && turmaNome !== "Turma" ? `&nome=${encodeURIComponent(turmaNome)}` : ""}` as Href);
 
 /** Nomes de turma por id (uma busca por turma distinta). Nome ausente = sem nome, nunca inventado. */
 export function useNomesDeTurma(aulas: readonly Aula[] | null) {
   const ids = [...new Set((aulas ?? []).map((a) => a.turmaId!).filter(Boolean))];
   const { dados } = useCarga(async (s) => {
     const m: Record<number, string> = {};
-    await Promise.all(ids.map(async (id) => { try { m[id] = (await obterTurma(id, s)).nomeExibido ?? ""; } catch { /* nome fica vazio; a tela segue */ } }));
+    await Promise.all(ids.map(async (id) => { try { m[id] = (await lerComCache(`turma:${id}`, () => obterTurma(id, s))).nomeExibido ?? ""; } catch { /* nome fica vazio; a tela segue */ } }));
     return m;
   }, [ids.join(",")]);
   return (id?: number) => (id ? dados?.[id] : undefined) || "Turma";
@@ -32,7 +33,7 @@ export function Hoje() {
   const r = useRouter();
   const hoje = isoLocal(new Date());
   const [nova, setNova] = useState(false);
-  const { dados, erro, recarregar } = useCarga((s) => aulasDoDia(hoje, s), [hoje]);
+  const { dados, erro, recarregar } = useCarga((s) => lerComCache(`hoje:${hoje}`, () => aulasDoDia(hoje, s)), [hoje]);
   const nomeDa = useNomesDeTurma(dados);
   const prox = dados ? proximaAula(dados, new Date()) : null;
   const ordenadas = [...(dados ?? [])].sort((a, b) => horaCurta(a.horario).localeCompare(horaCurta(b.horario)));
@@ -59,7 +60,7 @@ export function Hoje() {
                 <View style={{ gap: espaco.md }}>
                   <Texto variante="legenda" cor="textoSuave">{horaCurta(prox.horario)} · próxima chamada</Texto>
                   <Texto variante="subtitulo">{nomeDa(prox.turmaId)}</Texto>
-                  <Botao rotulo="Fazer a chamada" onPress={() => irParaChamada(r, prox)} />
+                  <Botao rotulo="Fazer a chamada" onPress={() => irParaChamada(r, prox, nomeDa(prox.turmaId))} />
                 </View>
               </Superficie>
             ) : (
@@ -70,7 +71,7 @@ export function Hoje() {
                 <Texto variante="rotulo" cor="textoSuave">Outras aulas de hoje</Texto>
                 <Superficie semPadding>
                   {resto.map((a, i) => (
-                    <Pressable key={a.id} onPress={() => irParaChamada(r, a)} accessibilityRole="button"
+                    <Pressable key={a.id} onPress={() => irParaChamada(r, a, nomeDa(a.turmaId))} accessibilityRole="button"
                       accessibilityLabel={`${horaCurta(a.horario)}, ${nomeDa(a.turmaId)}, ${a.chamadaFeita ? "chamada feita" : "sem chamada"}`}
                       style={(s: EstadoPressable) => [{ flexDirection: "row", alignItems: "center", gap: espaco.md, minHeight: 56, paddingHorizontal: espaco.lg, borderTopWidth: i ? 1 : 0, borderColor: t.borda, borderRadius: raio.md }, s.hovered && { backgroundColor: t.superficieAlt }, s.focused && anelFoco(t)]}>
                       <Texto cor="textoSuave">{horaCurta(a.horario)}</Texto>

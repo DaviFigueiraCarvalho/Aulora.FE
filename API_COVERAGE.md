@@ -64,3 +64,11 @@ Não consumidos: `PUT /avaliacoes/{id}/notas/{matriculaId}` (o lote cobre també
 | GET `/exportacoes/mapao?formato=Pdf|Xlsx` | Mapão (PDF/Excel) | erro em aviso |
 | GET `/turmas/{id}`, `/esquemas-periodos` | Mapão (esquema e períodos da turma) | retry |
 Não consumidos: `GET /resultados-periodo` (o `/mapao` já traz média e situação).
+
+## Fase 7 — Offline e sincronização (`src/api/sync.ts`, `src/offline/motor.ts`)
+| Endpoint | Uso | Erros |
+|---|---|---|
+| POST `/sync/lotes` | Envio da fila (≤ 200 itens, idempotente por GUID do cliente); resultado por item: Aceito/Duplicado (sai da fila), Conflito, Rejeitado | rede/5xx/429/401/403: itens voltam a pendente com backoff (2 s … 5 min); 400: idem, com o texto do servidor; nunca descarta |
+| GET `/sync/avisos` | Conflitos do próprio usuário (inclusive de outro aparelho) viram aviso em Pendentes | rede: tenta no próximo ciclo |
+| GET `/sync/turmas`, `/sync/alunos`, `/sync/avaliacoes` | Delta (`desde` = cursor guardado); cache cifrado no aparelho; cursor só avança após gravar | idem |
+Não consumido: `cacheDias` da resposta (o prazo de 14 dias vem de `EXPO_PUBLIC_CACHE_OFFLINE_DIAS`).

@@ -7,6 +7,7 @@ import { useTema } from "@/theme/ThemeProvider";
 import { EstadoVazio, Superficie, Tela, Texto } from "@/ui";
 import { anelFoco, type EstadoPressable } from "@/ui/estado";
 import { AvisoSemRede } from "./comum";
+import { LancamentosLocais } from "./LancamentosLocais";
 import { useNomesDeTurma, irParaChamada } from "./Hoje";
 import { horaCurta, isoLocal } from "./regras";
 
@@ -25,14 +26,16 @@ export function Pendentes() {
     <Tela>
       <View style={{ gap: espaco.xs }}>
         <Texto variante="titulo">Pendentes</Texto>
-        <Texto cor="textoSuave">Aulas dos últimos {DIAS} dias sem chamada.</Texto>
+        <Texto cor="textoSuave">Lançamentos que aguardam envio e aulas dos últimos {DIAS} dias sem chamada.</Texto>
       </View>
       <AvisoSemRede />
+      <LancamentosLocais />
+      <View style={{ gap: espaco.xs, marginTop: espaco.md }}><Texto variante="subtitulo">Aulas sem chamada</Texto></View>
       <Estado erro={erro} carregando={dados === null} onTentar={recarregar} rotulo="Carregando pendências" />
       {dados && !erro ? (pend.length === 0 ? <Superficie><EstadoVazio titulo="Nada pendente" descricao="Todas as suas aulas recentes têm chamada." /></Superficie> : (
         <Superficie semPadding>
           {pend.map((a, i) => (
-            <Pressable key={a.id} onPress={() => irParaChamada(r, a)} accessibilityRole="button" accessibilityLabel={`Fazer a chamada de ${nomeDa(a.turmaId)}, ${a.data}`}
+            <Pressable key={a.id} onPress={() => irParaChamada(r, a, nomeDa(a.turmaId))} accessibilityRole="button" accessibilityLabel={`Fazer a chamada de ${nomeDa(a.turmaId)}, ${a.data}`}
               style={(s: EstadoPressable) => [{ flexDirection: "row", alignItems: "center", gap: espaco.md, minHeight: 56, paddingHorizontal: espaco.lg, borderTopWidth: i ? 1 : 0, borderColor: t.borda }, s.hovered && { backgroundColor: t.superficieAlt }, s.focused && anelFoco(t)]}>
               <View style={{ flex: 1 }}><Texto variante="corpoForte">{nomeDa(a.turmaId)}</Texto><Texto variante="legenda" cor="textoSuave">{a.data?.split("-").reverse().join("/")} · {horaCurta(a.horario)}</Texto></View>
               <Texto variante="rotulo" cor="principalTexto">Fazer chamada</Texto>

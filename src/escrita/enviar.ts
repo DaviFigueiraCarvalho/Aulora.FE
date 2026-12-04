@@ -1,5 +1,5 @@
-// ÚNICO ponto de envio de escritas do professor (chamada, nota, conteúdo). Hoje envia direto (tudo online);
-// a Fase 7 pluga a fila offline com `ligarDespacho`, sem tocar nas telas. O `id` (GUID de cliente) é o `id` do item de /sync/lotes.
+// Envio DIRETO (online) de escritas que o servidor só aceita na hora: correção da gestão, desfazer nota, edição no mapão.
+// Chamada, nota e conteúdo do professor NÃO passam por aqui: vão para a fila offline (`src/offline/motor.ts`, `registrar`).
 import { randomUUID } from "expo-crypto";
 
 export type TipoEscrita = "Chamada" | "Nota" | "Conteudo";

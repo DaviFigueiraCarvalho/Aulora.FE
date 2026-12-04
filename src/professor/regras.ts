@@ -97,3 +97,10 @@ export function previaDaMedia(opts: {
   }
   return mediaPeriodo(lista, opts.p);
 }
+
+/** Aplica sobre as marcas o que o professor já lançou e ainda não foi confirmado (a tela mostra o que ele fez, não o dado velho do servidor). */
+export function aplicarRegistros(m: Marcas, registros: readonly RegistroChamada[] | null | undefined): Marcas {
+  const r = { ...m };
+  for (const x of registros ?? []) if (x.matriculaId != null && x.matriculaId in r) r[x.matriculaId] = { situacao: x.situacao ?? "Presente", justificativa: x.justificativa ?? "" };
+  return r;
+}

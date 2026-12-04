@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { View } from "react-native";
 import type { Perfil } from "@/auth/permissoes";
 import { useUsuario } from "@/auth/sessao";
+import { iniciar } from "@/offline/motor";
 import { TrocarSenhaObrigatoria } from "@/seguranca/TrocarSenha";
 import { RotaProtegida } from "@/auth/RotaProtegida";
 import { ConfigProvider } from "@/config/ConfigProvider";
@@ -10,9 +11,12 @@ import { Bloqueio } from "./Bloqueio";
 import { Cabecalho } from "./Cabecalho";
 
 /** Casca comum dos perfis: protege por perfil, carrega capacidades/configurações, bloqueio opcional, cabeçalho. */
-function Conteudo({ children, aoMenu }: { children: ReactNode; aoMenu?: () => void }) {
+function Conteudo({ children, aoMenu, perfil }: { children: ReactNode; aoMenu?: () => void; perfil: Perfil }) {
   const t = useTema();
-  if (useUsuario().trocarSenha) return <TrocarSenhaObrigatoria />;
+  const u = useUsuario();
+  // Fila offline só para o professor: liga ao entrar e recupera o que ficou pendente.
+  useEffect(() => { if (perfil === "professor" && u.userId && !u.trocarSenha) void iniciar(u.userId); }, [perfil, u.userId, u.trocarSenha]);
+  if (u.trocarSenha) return <TrocarSenhaObrigatoria />;
   return (
     <ConfigProvider>
       <Bloqueio>
@@ -26,5 +30,5 @@ function Conteudo({ children, aoMenu }: { children: ReactNode; aoMenu?: () => vo
 }
 
 export function AreaAutenticada({ perfil, children, aoMenu }: { perfil: Perfil; children: ReactNode; aoMenu?: () => void }) {
-  return <RotaProtegida perfil={perfil}><Conteudo aoMenu={aoMenu}>{children}</Conteudo></RotaProtegida>;
+  return <RotaProtegida perfil={perfil}><Conteudo aoMenu={aoMenu} perfil={perfil}>{children}</Conteudo></RotaProtegida>;
 }

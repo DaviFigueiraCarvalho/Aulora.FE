@@ -1,11 +1,14 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { desfazerNota, lancarLote, listarAvaliacoes, listarNotas, type Avaliacao, type Esquema, type Nota } from "@/api/professor";
+import { desfazerNota, listarAvaliacoes, listarNotas, type Avaliacao, type Esquema, type Nota } from "@/api/professor";
 import { listarEnturmados, obterEsquema, type Enturmado } from "@/api/secretaria";
 import { formatarNumero, lerNota } from "@/domain/media";
 import { enviarEscrita } from "@/escrita/enviar";
+import { banco } from "@/offline/banco";
+import { chaveDoAlvo, lerComCache, registrar } from "@/offline/motor";
 import { useOnline } from "@/offline/useOnline";
+import { useSync } from "@/offline/useSync";
 import { Estado, useCarga } from "@/secretaria/comum";
 import { ALVO_MIN, espaco, raio, tipografia } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
@@ -18,25 +21,26 @@ interface Ids { avaliacaoId: number; turmaId: number; disciplinaId: number; peri
 /** Notas de uma avaliação: lote com teclado numérico que avança sozinho, ou uma nota só; correção na própria linha. */
 export function Notas(ids: Ids) {
   const { dados, erro, recarregar } = useCarga(async (s) => {
+    // Maps não viram JSON: o cache guarda listas e a tela reconstrói
+    const c = await lerComCache(`notas:${ids.avaliacaoId}`, async () => {
     const [esquema, avs, alunos] = await Promise.all([
       obterEsquema(ids.esquemaId, s),
       listarAvaliacoes({ turmaId: ids.turmaId, disciplinaId: ids.disciplinaId, periodoId: ids.periodoId }, s),
       todasAsPaginas((p) => listarEnturmados(ids.turmaId, p, "", s)),
     ]);
     const avaliacoes = avs.items ?? [];
-    const notasPorAvaliacao = new Map<number, Map<number, Nota>>();
-    await Promise.all(avaliacoes.map(async (a) => {
-      const ns = await todasAsPaginas((p) => listarNotas(a.id!, p, s));
-      notasPorAvaliacao.set(a.id!, new Map(ns.map((n) => [n.matriculaId!, n])));
-    }));
-    return { esquema, avaliacoes, notasPorAvaliacao, alunos: alunos.filter((a) => !a.fim) };
+    const notas: [number, Nota[]][] = await Promise.all(avaliacoes.map(async (a): Promise<[number, Nota[]]> => [a.id!, await todasAsPaginas((p) => listarNotas(a.id!, p, s))]));
+    return { esquema, avaliacoes, notas, alunos: alunos.filter((a) => !a.fim) };
+    });
+    const notasPorAvaliacao = new Map(c.notas.map(([id, ns]): [number, Map<number, Nota>] => [id, new Map(ns.map((n) => [n.matriculaId!, n]))]));
+    return { esquema: c.esquema, avaliacoes: c.avaliacoes, notasPorAvaliacao, alunos: c.alunos };
   }, [ids.avaliacaoId, ids.esquemaId]);
 
   if (erro || !dados) return <View style={{ padding: espaco.lg }}><Estado erro={erro} carregando rotulo="Carregando a lista de notas" onTentar={recarregar} /></View>;
   const atual = dados.avaliacoes.find((a) => a.id === ids.avaliacaoId);
   if (!atual) return <View style={{ padding: espaco.lg }}><EstadoErro titulo="Avaliação não encontrada" mensagem="Ela não está mais disponível neste período." onTentar={recarregar} /></View>;
   const periodo = (dados.esquema.periodos ?? []).find((p) => p.id === ids.periodoId);
-  return <Lancamento key={ids.avaliacaoId} dados={{ ...dados, atual, periodoNome: periodo?.nome, fechado: periodo?.situacao === "Fechado" }} recarregar={recarregar} />;
+  return <Lancamento key={ids.avaliacaoId} ids={ids} dados={{ ...dados, atual, periodoNome: periodo?.nome, fechado: periodo?.situacao === "Fechado" }} recarregar={recarregar} />;
 }
 
 interface Carregado {
@@ -49,14 +53,22 @@ interface Carregado {
   fechado: boolean;
 }
 
-function Lancamento({ dados, recarregar }: { dados: Carregado; recarregar: () => void }) {
+function Lancamento({ dados, recarregar, ids }: { dados: Carregado; recarregar: () => void; ids: Ids }) {
   const t = useTema();
   const toast = useToast();
   const ins = useSafeAreaInsets();
   const online = useOnline();
   const { atual, fechado } = dados;
   const maximo = atual.valorMaximo ?? 10;
-  const salvas = dados.notasPorAvaliacao.get(atual.id!) ?? new Map<number, Nota>();
+  const sync = useSync();
+  // notas lançadas neste aparelho e ainda não confirmadas valem mais que o dado do servidor na tela
+  const naFila = sync.itens.filter((i) => i.tipo === "Nota" && !i.remoto && i.alvo.startsWith(`nota:${atual.id}:`));
+  const salvas = new Map<number, Nota>(dados.notasPorAvaliacao.get(atual.id!) ?? []);
+  for (const i of naFila) { const m = i.corpo.matriculaId!; salvas.set(m, { ...(salvas.get(m) ?? { matriculaId: m }), valor: i.corpo.valor ?? 0, anulada: false }); }
+  // quando um lançamento é confirmado, recarrega para pegar a versão oficial (base do próximo lançamento)
+  const qtd = useRef(naFila.length);
+  useEffect(() => { if (naFila.length < qtd.current) recarregar(); qtd.current = naFila.length; }, [naFila.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const emFila = new Set(naFila.map((i) => i.corpo.matriculaId));
   const p = parametrosDe(dados.esquema, CASAS);
   const [rascunho, setRascunho] = useState<Rascunho>({});
   const [foco, setFoco] = useState<number | null>(null);
@@ -78,9 +90,19 @@ function Lancamento({ dados, recarregar }: { dados: Carregado; recarregar: () =>
     if (lote.invalidos.length || lote.itens.length === 0) return;
     setOcupado(true); setErro(null);
     try {
-      await enviarEscrita("Nota", () => lancarLote(atual.id!, lote.itens));
-      toast(lote.itens.length === 1 ? "Nota salva." : `${lote.itens.length} notas salvas.`, "sucesso");
-      setRascunho({}); recarregar();
+      const rota = `/professor/notas/${atual.id}?turmaId=${ids.turmaId}&disciplinaId=${ids.disciplinaId}&periodoId=${ids.periodoId}&esquemaId=${ids.esquemaId}`;
+      let onde: "aparelho" | "servidor" = "servidor";
+      for (const it of lote.itens) {
+        const aluno = alunos.find((a) => a.matriculaId === it.matriculaId)?.nome ?? "Aluno";
+        onde = (await registrar({
+          tipo: "Nota", alvo: chaveDoAlvo.nota(atual.id!, it.matriculaId), rota,
+          rotulo: `Nota ${formatarNumero(it.valor, CASAS)} · ${atual.nome}`, detalhe: aluno,
+          corpo: { avaliacaoId: atual.id!, matriculaId: it.matriculaId, valor: it.valor, versaoBase: it.versaoEsperada },
+        })).onde;
+      }
+      const n = lote.itens.length;
+      toast(onde === "aparelho" ? (n === 1 ? "Nota salva. O envio ao servidor segue em segundo plano." : `${n} notas salvas. O envio ao servidor segue em segundo plano.`) : n === 1 ? "Nota salva." : `${n} notas salvas.`, "sucesso");
+      setRascunho({}); if (onde === "servidor") recarregar();
     } catch (e) { setErro(erroDeEscrita(e)); } finally { setOcupado(false); }
   };
 
@@ -134,7 +156,8 @@ function Lancamento({ dados, recarregar }: { dados: Carregado; recarregar: () =>
                       />
                     </View>
                     {invalido ? <Texto variante="legenda" cor="erro" accessibilityRole="alert">Use um número de 0 a {formatarNumero(maximo, 0)}, com até duas casas.</Texto> : null}
-                    {salva && !salva.anulada && !fechado && rascunho[id] === undefined ? (
+                    {emFila.has(id) ? <Texto variante="legenda" cor="textoSuave">Salva no aparelho · aguardando envio</Texto> : null}
+                    {salva && !salva.anulada && !fechado && online && !emFila.has(id) && rascunho[id] === undefined ? (
                       <Pressable onPress={() => setDesfazer(id)} accessibilityRole="button" accessibilityLabel={`Desfazer a nota de ${a.nome}`} style={{ alignSelf: "flex-start", minHeight: ALVO_MIN, justifyContent: "center" }}>
                         <Texto variante="rotulo" cor="principalTexto">Desfazer nota</Texto>
                       </Pressable>
@@ -154,7 +177,7 @@ function Lancamento({ dados, recarregar }: { dados: Carregado; recarregar: () =>
           </Texto>
           <View style={{ flexDirection: "row", gap: espaco.sm }}>
             {foco !== null ? <Botao rotulo="Próximo" variante="secundario" onPress={() => proximo(foco)} /> : null}
-            <Botao rotulo={lote.itens.length > 1 ? `Salvar ${lote.itens.length} notas` : "Salvar nota"} onPress={() => void salvar()} carregando={ocupado} desabilitado={fechado || !online || lote.invalidos.length > 0 || lote.itens.length === 0} />
+            <Botao rotulo={lote.itens.length > 1 ? `Salvar ${lote.itens.length} notas` : "Salvar nota"} onPress={() => void salvar()} carregando={ocupado} desabilitado={fechado || (!online && !banco.persistente) || lote.invalidos.length > 0 || lote.itens.length === 0} />
           </View>
         </Rodape>
         <View style={{ height: ins.bottom }} />

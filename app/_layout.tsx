@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { gestor, useSessao } from "@/auth/sessao";
 import { EscolaProvider, useEscola } from "@/escola/EscolaProvider";
-import { apagarSeVencido } from "@/seguranca/cofre";
+import { apagarSeVencido } from "@/offline/vencimento";
 import { Privacidade } from "@/seguranca/Privacidade";
 import { recursoAtivo } from "@/seguranca/regras";
 import { ThemeProvider, useTema } from "@/theme/ThemeProvider";

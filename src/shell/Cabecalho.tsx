@@ -3,11 +3,14 @@ import { Image, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUsuario } from "@/auth/sessao";
 import { useEscola } from "@/escola/EscolaProvider";
+import { banco } from "@/offline/banco";
 import { useOnline } from "@/offline/useOnline";
+import { useSync } from "@/offline/useSync";
 import { espaco } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
 import { BannerOffline, Texto } from "@/ui";
 import { alvoMinimo, anelFoco, type EstadoPressable } from "@/ui/estado";
+import { IndicadorSync } from "./IndicadorSync";
 import { MenuConta } from "./MenuConta";
 
 /** Faixa de topo: escola à esquerda, conta à direita, aviso de sem conexão logo abaixo. `aoMenu` só no layout compacto. */
@@ -16,6 +19,7 @@ export function Cabecalho({ aoMenu }: { aoMenu?: () => void }) {
   const u = useUsuario();
   const { tema } = useEscola();
   const online = useOnline();
+  const sync = useSync();
   const ins = useSafeAreaInsets();
   const [conta, setConta] = useState(false);
   const logo = tema?.logoUrl?.startsWith("https://") ? tema.logoUrl : null;
@@ -26,9 +30,10 @@ export function Cabecalho({ aoMenu }: { aoMenu?: () => void }) {
         {logo ? <Image source={{ uri: logo }} accessibilityIgnoresInvertColors accessibilityLabel={`Logo de ${tema?.nome ?? "escola"}`} style={{ width: 28, height: 28 }} resizeMode="contain" /> : null}
         <Texto variante="corpoForte" cor="sobrePrincipal" numberOfLines={1}>{u.escolaNome ?? tema?.nome ?? "Aulora"}</Texto>
         <View style={{ flex: 1 }} />
+        <IndicadorSync />
         <Botaozinho rotulo={u.nome ?? u.username ?? "Conta"} onPress={() => setConta(true)} descricao="Abrir menu da conta" />
       </View>
-      <BannerOffline offline={!online} />
+      <BannerOffline offline={!online} pendentes={sync.resumo.total} guardaNoAparelho={sync.ativo && banco.persistente} />
       <MenuConta aberto={conta} onFechar={() => setConta(false)} />
     </View>
   );

@@ -52,3 +52,11 @@ Nenhum contrato assumido na Fase 1 (nenhuma tela consome a API).
 - **Mapão não traz as notas por avaliação**: o app lê `/avaliacoes` e `/avaliacoes/{id}/notas` (uma chamada por avaliação). Pedido: devolver `notas` por aluno na célula do `/mapao` quando `disciplinaId` vier.
 - **Coordenação**: não pode lançar nem corrigir nem fechar no backend; o app só consulta. Reabrir é só Direção (o backend não aceita TI).
 - **Lista de disciplinas da turma** vem do próprio `/mapao` (`disciplinas`, já no escopo do professor), sem usar a rota assumida `GET /disciplinas`.
+
+## Fase 7 — Offline e sincronização
+- **CONFIRMADO no OpenAPI/backend**: `POST /sync/lotes`, `GET /sync/avisos`, `GET /sync/turmas|alunos|avaliacoes` (delta com `proximoDesdeUtc` e `cacheDias`). Tipos de operação: Chamada, Nota, Conteudo.
+- **ASSUMIDO — aulas no delta**: `GET /api/v1/sync/aulas?desde=` (aulas do professor, com `chamadaFeita`, `conteudo`, `horario`, turma e disciplina) e, junto, presenças da chamada feita. Sem isso o app só abre offline uma chamada que já foi vista online (cache da tela ou "aulas de hoje"). Telas: Hoje, Chamada, Pendentes. Não chamado; nada falso.
+- **ASSUMIDO — mapão offline**: `/mapao` não está no delta; o mapão não abre sem rede. Pedido: incluir no delta ou permitir cache por `ETag`.
+- **Pedido — nome de turma/disciplina e do aluno na resposta de `/sync/avisos`** (hoje só `alvoId` e `matriculaId`): o aviso de outro aparelho aparece com texto genérico ("Nota", "Chamada").
+- **Pedido — operações offline para desfazer nota, média direta e correção da gestão**: só existem online; no celular sem rede o botão "Desfazer nota" some.
+- **Pedido — `ClientUpdatedAtUtc` com o relógio**: o servidor já rejeita relógio adiantado (> 5 min). O app corrige a hora do lançamento pelo deslocamento medido na última resposta do servidor (`servidorEmUtc`); se nunca falou com o servidor naquela sessão, usa o relógio do aparelho.

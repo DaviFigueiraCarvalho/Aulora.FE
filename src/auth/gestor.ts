@@ -18,8 +18,8 @@ export interface DepsSessao {
   logout: (t: string | null, web: boolean) => Promise<void>;
   logoutAll: () => Promise<void>;
   usuarioAtual: () => Promise<UsuarioAtual>;
-  /** Apaga o cache offline do aparelho (logout, sessão encerrada). */
-  limparLocal?: () => Promise<void>;
+  /** Limpa o cache offline do aparelho. `voluntario` = a pessoa saiu; sessão expirada preserva lançamentos ainda não enviados. */
+  limparLocal?: (voluntario: boolean) => Promise<void>;
 }
 
 export function criarGestor(d: DepsSessao) {
@@ -33,10 +33,10 @@ export function criarGestor(d: DepsSessao) {
     token = r.accessToken ?? null;
     if (!d.web) await d.gravarRefresh(r.refreshToken ?? null);
   }
-  async function apagar(aviso?: string) {
+  async function apagar(aviso?: string, voluntario = false) {
     token = null;
     await d.gravarRefresh(null).catch(() => {});
-    await d.limparLocal?.().catch(() => {});
+    await d.limparLocal?.(voluntario).catch(() => {});
     definir({ tipo: "anonima", aviso });
   }
 
@@ -92,12 +92,12 @@ export function criarGestor(d: DepsSessao) {
     async sair() {
       const t = d.web ? null : await d.lerRefresh();
       await d.logout(t, d.web).catch(() => {}); // sem rede: sai localmente mesmo assim
-      await apagar();
+      await apagar(undefined, true);
     },
 
     async sairDeTodos() {
       await d.logoutAll(); // exige o servidor: se falhar o usuário precisa saber
-      await apagar();
+      await apagar(undefined, true);
     },
   };
 }

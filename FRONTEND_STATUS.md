@@ -82,3 +82,26 @@ Metas de UX (30 s / 2 toques): NÃO medidas (ver `GAPS.md`). Validações: typec
 | `src/prototype/` e rotas `/prototipo`, `/prototipo-sqlite`, `/diario` removidos | Feito | busca |
 Dependências novas: `expo-file-system` e `expo-sharing` (entregar PDF/Excel binário no nativo; sem elas só dava para compartilhar texto).
 Validações: typecheck, lint, 123 testes, `expo export` web e android (bundle). Nativo e inspeção visual NÃO executados. RNF-08 (lista da turma em ≤ 2 s) NÃO medido: sem API com banco para o throttling.
+
+## Fase 7 — Offline e sincronização
+| Item | Estado | Verificado |
+|---|---|---|
+| Banco local cifrado (`src/offline/banco.ts`: fila, cache, meta; SQLCipher via `abrirBancoCifrado`); web sem persistência | Feito | Aparelho NÃO; lógica com disco falso |
+| Delta de turmas, alunos e avaliações (cursor só avança após gravar; reaplicar é inofensivo) | Feito | `mesclar` testado; contra servidor NÃO |
+| Fila de escrita (Chamada, Nota, Conteudo): grava primeiro no aparelho, GUID do cliente, `clientUpdatedAtUtc` corrigida pelo relógio do servidor, estados pendente → enviado → confirmado (sai) / conflito / rejeitado | Feito | 24 testes (`regras`, `motor`) |
+| Envio em lote (≤ 200), reenvio idempotente, recuperação de "enviado" após queda, backoff 2 s → 5 min, reconexão (NetInfo), volta ao primeiro plano, ciclo único (pedido durante um ciclo repete ao fim) | Feito | testes simulados |
+| Indicador permanente no cabeçalho do professor (texto, nunca só cor), banner offline honesto | Feito | NÃO visto |
+| Pendentes: "Lançamentos no aparelho" com motivo (período fechado / sem permissão / relógio / dado inválido), Corrigir, Tentar de novo, Descartar (com confirmação), conflito (Lançar de novo / Manter o do servidor / Entendi) | Feito | NÃO visto |
+| Conta: última sincronização e "Sincronizar agora"; sair avisa se há lançamento não enviado | Feito | NÃO visto |
+| Chamada e Notas mostram o que está na fila (prioridade sobre o dado do servidor); abrem sem rede com o que foi visto | Feito | NÃO visto |
+| Mapão offline, aulas nunca vistas offline | NÃO feito (contrato pendente) | — |
+
+**Cenários (item 6 do prompt) — resultado:**
+| Cenário | Resultado |
+|---|---|
+| Modo avião (lançar e sincronizar sem rede) | Simulado em teste (servidor e disco falsos): itens ficam pendentes e no disco. **Em aparelho: NÃO testado** |
+| Queda de rede no meio do lote | Simulado: servidor aplicou e a resposta se perdeu; reenvio devolve "duplicado", sem dupla aplicação; "enviado" no disco volta a pendente ao reabrir. **Em aparelho/servidor real: NÃO testado** |
+| Dois aparelhos | **NÃO testado.** Só a lógica do cliente: conflito do servidor vira aviso, "lançar de novo" usa a versão atual como base; aviso de outro aparelho via `/sync/avisos` |
+| Relógio do aparelho errado | Simulado: depois de uma resposta do servidor a hora do lançamento é corrigida pelo deslocamento medido. Antes disso (primeira vez, sem rede) usa o relógio do aparelho; o servidor rejeita adiantado (> 5 min) e o item fica em "Relógio do aparelho" com "Tentar de novo". **Real: NÃO testado** |
+| Período fechado enquanto offline | Simulado: rejeitado fica visível com o motivo, não reenvia sozinho; "Tentar de novo" após reabrir. **Real: NÃO testado** |
+Dependências novas: nenhuma. Validações: typecheck, lint, 147 testes, `expo export` web e android (bundle). Nativo e inspeção visual (`critique/polish/adapt/harden`) aplicados por revisão de código, sem passagem visual: NÃO verificado em aparelho. Ver `GAPS.md` (Fase 7).

@@ -93,3 +93,17 @@
 7. **Gestão e média direta**: a gestão não edita a média direta (o servidor exige o professor da disciplina); a célula explica isso ao toque.
 8. **Exportação no nativo** usa `expo-file-system` + `expo-sharing` (novas); não testada em aparelho. O arquivo vai para o cache do aparelho e não é apagado pelo app.
 9. **Destaque branco da marca** (gap da Fase 1) continua pendente de confirmação.
+
+# Gaps e padrões aplicados (Fase 7)
+
+1. **Nada foi executado em aparelho**: fila, SQLCipher, NetInfo e AppState só passaram por typecheck, lint, testes com disco e servidor FALSOS (`src/offline/motor.test.ts`) e bundle web/Android. Telas de Pendentes e indicador NÃO vistas (sem API com banco).
+2. **Web não guarda fila** (decisão da Fase 10: nenhum dado de aluno persiste no navegador). No web o lançamento é enviado na hora; se falhar, a tela mantém o que foi digitado e mostra o erro. Offline de verdade é só no app.
+3. **Fila nunca é apagada por prazo.** Os 14 dias (`EXPO_PUBLIC_CACHE_OFFLINE_DIAS`) apagam só o cache de leitura e os cursores quando há lançamento não enviado; sem pendência, apaga o banco todo (comportamento da Fase 10). Sessão que expira (refresh recusado) também preserva a fila, cifrada; sair de propósito apaga tudo, depois de pedir confirmação se houver lançamento não enviado.
+4. **Fila por usuário**: lançamentos de outro usuário que ficaram no aparelho não aparecem nem sobem; ficam cifrados até o apagamento por logout/vencimento sem pendência.
+5. **Confirmado sai da fila** (o servidor já guarda e audita); não há histórico local de confirmados.
+6. **Substituição**: novo lançamento no mesmo alvo (mesma nota, mesma chamada, mesmo conteúdo) troca o item ainda não confirmado, mantendo a versão-base original; a tela mostra o valor local, então a troca é consciente. Item "enviado" nunca é trocado.
+7. **Conflito de outro aparelho** chega por `/sync/avisos` (últimos 30 dias) e vira aviso "Entendi" (sem reenvio possível: o app não tem o corpo). Conflito do próprio aparelho oferece "Lançar de novo" (vira o mais recente, base = versão do servidor) ou "Manter o do servidor".
+8. **Classificação do motivo de rejeição** (período fechado / sem permissão / relógio / dado inválido) é por texto da mensagem do servidor, só para explicar e escolher a ação; o servidor não manda código. Pedir `codigo` em `SyncItemResponse`.
+9. **Leitura offline é "o que já foi visto"** (cache por tela: Hoje, Chamada, Notas) mais turmas/alunos/avaliações do delta (alunos usados na chamada). Mapão offline e aulas ainda não vistas: contrato pendente (ver `ENDPOINTS_PENDENTES.md`).
+10. **Configuração**: `cacheDias` do servidor não é usado; vale o do ambiente.
+11. **Página de configurações**: a sincronização (última vez, "Sincronizar agora") está no menu da conta; não existe tela de configurações separada para o professor.

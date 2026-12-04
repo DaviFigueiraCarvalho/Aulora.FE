@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { mensagemDeErro } from "@/api/client";
@@ -7,9 +7,12 @@ import { perfisDe } from "@/auth/permissoes";
 import { CLIENTE_WEB } from "@/auth/plataforma";
 import { gestor, useUsuario } from "@/auth/sessao";
 import { useEscola } from "@/escola/EscolaProvider";
+import { lerEstado, sincronizar } from "@/offline/motor";
+import { resumir } from "@/offline/regras";
 import { espaco } from "@/theme/tokens";
-import { Botao, Chave, Dialogo, Texto, useToast } from "@/ui";
+import { Botao, Chave, ConfirmDialog, Dialogo, Texto, useToast } from "@/ui";
 import { caminho, ROTULO_PERFIL } from "./navegacao";
+import { Sincronizacao } from "./Sincronizacao";
 
 /** Conta: trocar de perfil (quando há mais de um), bloqueio por biometria, sair e sair de todos os dispositivos. */
 export function MenuConta({ aberto, onFechar }: { aberto: boolean; onFechar: () => void }) {
@@ -23,12 +26,25 @@ export function MenuConta({ aberto, onFechar }: { aberto: boolean; onFechar: () 
     if (aberto) void Promise.all([biometriaDisponivel(), bloqueioAtivo()]).then(([disponivel, ativo]) => setBio({ disponivel, ativo }));
   }, [aberto]);
   const perfis = perfisDe(u.funcoes);
+  const [risco, setRisco] = useState<number | null>(null);
+  const saida = useRef<(() => Promise<void>) | null>(null);
+  /** Sair apaga o aparelho. Antes, tenta enviar; se ainda restar lançamento, a pessoa decide com os olhos abertos. */
+  const sairCom = async (f: () => Promise<void>) => {
+    setOcupado(true);
+    try {
+      if (lerEstado().ativo) await sincronizar();
+      const restam = resumir(lerEstado().itens.filter((i) => !i.remoto)).total;
+      if (restam > 0) { saida.current = f; onFechar(); setRisco(restam); return; }
+      await f(); onFechar();
+    } catch (e) { toast(mensagemDeErro(e), "erro"); } finally { setOcupado(false); }
+  };
 
   const executar = async (f: () => Promise<void>) => {
     setOcupado(true);
     try { await f(); onFechar(); } catch (e) { toast(mensagemDeErro(e), "erro"); } finally { setOcupado(false); }
   };
   return (
+    <>
     <Dialogo aberto={aberto} titulo={u.nome ?? "Conta"} onFechar={onFechar} acoes={<Botao rotulo="Fechar" variante="fantasma" onPress={onFechar} />}>
       <View style={{ gap: espaco.lg }}>
         {perfis.length > 1 ? (
@@ -43,14 +59,20 @@ export function MenuConta({ aberto, onFechar }: { aberto: boolean; onFechar: () 
           <Chave rotulo="Bloquear com biometria" ajuda="Pede digital ou rosto ao reabrir o app. Não substitui o login." valor={bio.ativo}
             onChange={(v) => void definirBloqueio(v).then(() => setBio((b) => ({ ...b, ativo: v })))} />
         ) : null}
+        <Sincronizacao />
         <Botao rotulo="Segurança da conta" variante="secundario" onPress={() => { onFechar(); r.push("/seguranca" as never); }} />
         <View style={{ gap: espaco.sm }}>
-          <Botao rotulo="Sair" variante="secundario" carregando={ocupado} onPress={() => void executar(() => gestor.sair())} />
+          <Botao rotulo="Sair" variante="secundario" carregando={ocupado} onPress={() => void sairCom(() => gestor.sair())} />
           <Botao rotulo="Sair de todos os dispositivos" variante="destrutivo" carregando={ocupado}
-            descricao="Encerra a sessão neste e em todos os outros aparelhos" onPress={() => void executar(() => gestor.sairDeTodos())} />
-          {!CLIENTE_WEB && codigo ? <Botao rotulo="Trocar de escola" variante="fantasma" onPress={() => void executar(async () => { await gestor.sair(); await esquecer(); })} /> : null}
+            descricao="Encerra a sessão neste e em todos os outros aparelhos" onPress={() => void sairCom(() => gestor.sairDeTodos())} />
+          {!CLIENTE_WEB && codigo ? <Botao rotulo="Trocar de escola" variante="fantasma" onPress={() => void sairCom(async () => { await gestor.sair(); await esquecer(); })} /> : null}
         </View>
       </View>
     </Dialogo>
+    <ConfirmDialog aberto={risco !== null} titulo="Há lançamentos que não foram enviados" rotuloConfirmar="Sair e apagar"
+      mensagem={`${risco} ${risco === 1 ? "lançamento ainda não chegou" : "lançamentos ainda não chegaram"} ao servidor. Se você sair agora, ${risco === 1 ? "ele será apagado" : "eles serão apagados"} deste aparelho. Conecte-se à internet e sincronize antes, se puder.`}
+      onCancelar={() => setRisco(null)}
+      onConfirmar={() => { const f = saida.current; setRisco(null); if (f) void executar(f); }} />
+    </>
   );
 }

@@ -2,24 +2,26 @@ import { memo, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { atualizarAula, lancarChamada, listarAulas, obterChamada, type Aula, type Presenca } from "@/api/professor";
+import { ErroApi } from "@/api/client";
+import { listarAulas, obterChamada, type Aula, type Presenca } from "@/api/professor";
 import { listarEnturmados } from "@/api/secretaria";
+import { banco } from "@/offline/banco";
+import { aulasDoDiaEmCache, cacheDeAlunos, chaveDoAlvo, lancamentosPorAlvo, lerComCache, registrar } from "@/offline/motor";
 import { useOnline } from "@/offline/useOnline";
-import { enviarEscrita } from "@/escrita/enviar";
 import { Estado, useCarga } from "@/secretaria/comum";
 import { espaco, raio } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
 import { Botao, Campo, EstadoErro, Superficie, Texto, useToast } from "@/ui";
 import { anelFoco, type EstadoPressable } from "@/ui/estado";
 import { AvisoSemRede, Rodape, erroDeEscrita, todasAsPaginas } from "./comum";
-import { alternarFalta, definirMarca, horaCurta, marcaDe, marcasIniciais, registrosDaChamada, resumoDaChamada, type Marca, type Marcas } from "./regras";
+import { alternarFalta, aplicarRegistros, definirMarca, horaCurta, marcaDe, marcasIniciais, registrosDaChamada, resumoDaChamada, type Marca, type Marcas } from "./regras";
 
 interface Aluno { matriculaId: number; nome: string }
 const ROTULO = { Presente: "Presente", Falta: "Falta", Atraso: "Atraso" } as const;
 
 /** Chamada: todos presentes por padrão; toca só nas faltas; confirma uma vez. */
-export function Chamada({ aulaId, turmaId, data }: { aulaId: number; turmaId: number; data: string }) {
-  const { dados, erro, recarregar } = useCarga(async (s) => {
+export function Chamada({ aulaId, turmaId, data, turmaNome }: { aulaId: number; turmaId: number; data: string; turmaNome?: string }) {
+  const carregar = async (s: AbortSignal) => {
     const [aulas, alunos] = await Promise.all([
       listarAulas({ de: data, ate: data, turmaId }, s),
       todasAsPaginas((p) => listarEnturmados(turmaId, p, "", s)),
@@ -27,23 +29,37 @@ export function Chamada({ aulaId, turmaId, data }: { aulaId: number; turmaId: nu
     const aula = (aulas.items ?? []).find((a) => a.id === aulaId);
     const presencas = aula?.chamadaFeita ? await todasAsPaginas((p) => obterChamada(aulaId, p, s)) : [];
     return { aula, presencas, alunos: alunos.filter((a) => !a.fim).map((a): Aluno => ({ matriculaId: a.matriculaId!, nome: a.nome ?? "" })) };
+  };
+  const { dados, erro, recarregar } = useCarga(async (s) => {
+    try { return await lerComCache(`chamada:${aulaId}`, () => carregar(s)); } catch (e) {
+      // sem rede e sem esta chamada em cache: monta com a aula do dia e os alunos do delta (se já foram baixados)
+      if (e instanceof ErroApi && e.semConexao) {
+        const aula = ((await aulasDoDiaEmCache<Aula>(data)) ?? []).find((a) => a.id === aulaId);
+        const alunos = await cacheDeAlunos(turmaId);
+        if (aula && alunos.length) return { aula, presencas: [] as Presenca[], alunos: alunos.map((a): Aluno => ({ matriculaId: a.matriculaId, nome: a.nome })) };
+      }
+      throw e;
+    }
   }, [aulaId, turmaId, data]);
 
   if (erro || !dados) return <View style={{ padding: espaco.lg }}><Estado erro={erro} carregando rotulo="Carregando a lista de alunos" onTentar={recarregar} /></View>;
   if (!dados.aula) return <View style={{ padding: espaco.lg }}><EstadoErro titulo="Aula não encontrada" mensagem="Essa aula não está mais na sua lista." onTentar={recarregar} /></View>;
-  return <Lancamento aula={dados.aula} alunos={dados.alunos} presencas={dados.presencas} />;
+  return <Lancamento aula={dados.aula} alunos={dados.alunos} presencas={dados.presencas} turmaNome={turmaNome} />;
 }
 
-function Lancamento({ aula, alunos, presencas }: { aula: Aula; alunos: Aluno[]; presencas: Presenca[] }) {
+function Lancamento({ aula, alunos, presencas, turmaNome }: { aula: Aula; alunos: Aluno[]; presencas: Presenca[]; turmaNome?: string }) {
   const t = useTema();
   const r = useRouter();
   const toast = useToast();
   const ins = useSafeAreaInsets();
   const online = useOnline();
   const feita = !!aula.chamadaFeita;
-  const [marcas, setMarcas] = useState<Marcas>(() => marcasIniciais(alunos.map((a) => a.matriculaId), presencas, feita));
+  // o que já foi lançado neste aparelho e ainda não foi confirmado tem prioridade sobre o dado do servidor
+  const naFila = lancamentosPorAlvo(chaveDoAlvo.chamada(aula.id!))[0];
+  const conteudoNaFila = lancamentosPorAlvo(chaveDoAlvo.conteudo(aula.id!))[0];
+  const [marcas, setMarcas] = useState<Marcas>(() => aplicarRegistros(marcasIniciais(alunos.map((a) => a.matriculaId), presencas, feita), naFila?.corpo.registros));
   const [aberto, setAberto] = useState<number | null>(null);
-  const [conteudo, setConteudo] = useState(aula.conteudo ?? "");
+  const [conteudo, setConteudo] = useState(conteudoNaFila?.corpo.conteudo ?? aula.conteudo ?? "");
   const [motivo, setMotivo] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -52,9 +68,17 @@ function Lancamento({ aula, alunos, presencas }: { aula: Aula; alunos: Aluno[]; 
   const confirmar = async () => {
     setOcupado(true); setErro(null);
     try {
-      await enviarEscrita("Chamada", () => lancarChamada(aula.id!, registrosDaChamada(marcas), feita ? motivo.trim() : undefined));
-      if (conteudo.trim() !== (aula.conteudo ?? "").trim()) await enviarEscrita("Conteudo", () => atualizarAula(aula.id!, { horario: aula.horario, conteudo: conteudo.trim() || null }));
-      toast(feita ? "Chamada corrigida." : "Chamada confirmada.", "sucesso");
+      const quando = `${(aula.data ?? "").split("-").reverse().slice(0, 2).join("/")} · ${horaCurta(aula.horario)}`;
+      const rota = `/professor/aula/${aula.id}?turmaId=${aula.turmaId}&data=${aula.data ?? ""}`;
+      const r1 = await registrar({
+        tipo: "Chamada", alvo: chaveDoAlvo.chamada(aula.id!), rota,
+        rotulo: `${feita ? "Correção da chamada" : "Chamada"} · ${turmaNome || "Turma"} · ${quando}`, detalhe: `${res.presentes} presentes · ${res.faltas} ${res.faltas === 1 ? "falta" : "faltas"}`,
+        corpo: { aulaId: aula.id!, registros: registrosDaChamada(marcas), motivo: feita && motivo.trim() ? motivo.trim() : null },
+      });
+      // o servidor exige texto no conteúdo; apagar o conteúdo envia vazio
+      if (conteudo.trim() !== (aula.conteudo ?? "").trim() || conteudoNaFila)
+        await registrar({ tipo: "Conteudo", alvo: chaveDoAlvo.conteudo(aula.id!), rota, rotulo: `Conteúdo da aula · ${turmaNome || "Turma"} · ${quando}`, corpo: { aulaId: aula.id!, conteudo: conteudo.trim(), horario: aula.horario } });
+      toast(r1.onde === "servidor" ? (feita ? "Chamada corrigida." : "Chamada confirmada.") : "Chamada salva. O envio ao servidor segue em segundo plano.", "sucesso");
       r.back();
     } catch (e) { setErro(erroDeEscrita(e)); } finally { setOcupado(false); }
   };
@@ -96,7 +120,7 @@ function Lancamento({ aula, alunos, presencas }: { aula: Aula; alunos: Aluno[]; 
             <Texto variante="corpoForte">{res.presentes} presentes · {res.faltas} {res.faltas === 1 ? "falta" : "faltas"}</Texto>
             {res.atrasos ? <Texto variante="legenda" cor="textoSuave">{res.atrasos} {res.atrasos === 1 ? "atraso" : "atrasos"}</Texto> : null}
           </View>
-          <Botao rotulo={feita ? "Salvar correção" : "Confirmar chamada"} onPress={() => void confirmar()} carregando={ocupado} desabilitado={!online || alunos.length === 0} />
+          <Botao rotulo={feita ? "Salvar correção" : "Confirmar chamada"} onPress={() => void confirmar()} carregando={ocupado} desabilitado={(!online && !banco.persistente) || alunos.length === 0} />
         </Rodape>
         <View style={{ height: ins.bottom }} />
       </View>
