@@ -46,3 +46,9 @@ Nenhum contrato assumido na Fase 1 (nenhuma tela consome a API).
 - **Nomes de disciplina em `AulaResponse`**: a aula só traz `disciplinaId`; Hoje e Pendentes mostram só a turma. Pedido: `disciplinaNome` e `turmaNome` na aula do dia.
 - **Média direta do período** (`PUT /avaliacoes/media-direta`) existe, mas não há leitura da média direta atual fora do mapão: a tela de notas não a oferece (Fase 6).
 - **Quem reabre e quando**: o texto de período fechado cita Coordenação/Direção (reabertura exige motivo no backend); não há endpoint que diga o responsável nominal.
+
+## Fase 6 — Mapão (observações de contrato, nada assumido)
+- **Média direta × componentes**: o servidor grava a média direta como uma avaliação chamada "Média do período" (peso 1) e ela entra no cálculo como mais uma nota. A decisão do dono é "a direta prevalece; apagada, volta ao cálculo". Hoje, com componentes lançados, a direta é só mais um componente. O app esconde essa avaliação das colunas e a expõe como coluna Média; depende do nome fixo `Média do período` (`NOME_MEDIA_DIRETA`). Pedido: regra de prevalência no backend e um campo `mediaDireta` na célula do `/mapao`.
+- **Mapão não traz as notas por avaliação**: o app lê `/avaliacoes` e `/avaliacoes/{id}/notas` (uma chamada por avaliação). Pedido: devolver `notas` por aluno na célula do `/mapao` quando `disciplinaId` vier.
+- **Coordenação**: não pode lançar nem corrigir nem fechar no backend; o app só consulta. Reabrir é só Direção (o backend não aceita TI).
+- **Lista de disciplinas da turma** vem do próprio `/mapao` (`disciplinas`, já no escopo do professor), sem usar a rota assumida `GET /disciplinas`.

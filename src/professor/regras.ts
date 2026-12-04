@@ -58,7 +58,7 @@ export function periodoAtual(e: Esquema, hoje: string) {
   return ps.find((p) => (p.inicio ?? "") <= hoje && hoje <= (p.fim ?? "")) ?? ps.find((p) => p.situacao === "Aberto") ?? ps[0] ?? null;
 }
 export const motivoDePeriodoFechado = (nome?: string | null) =>
-  `O período ${nome ?? ""} está fechado: notas e chamadas não podem mudar. Peça a reabertura à Coordenação ou à Direção, com um motivo.`.replace("  ", " ");
+  `O período ${nome ?? ""} está fechado: notas e chamadas não podem mudar. Peça a reabertura à Direção, com um motivo.`.replace("  ", " ");
 export const parametrosDe = (e: Esquema, casas: number): Parametros => ({
   regra: e.regra ?? "Aritmetica", recuperacao: e.recuperacao ?? "Nenhuma", notaMinima: e.notaMinima ?? 0, frequenciaMinima: e.frequenciaMinima ?? 0, casas,
 });

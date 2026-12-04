@@ -49,6 +49,12 @@ export async function requisitarTexto(metodo: string, caminho: string, op: Opcoe
   return r.ok ? r.text() : ler<string>(r);
 }
 
+/** Download de arquivo binário (PDF/Excel gerado pelo servidor), com o mesmo Bearer, renovação e erros. */
+export async function requisitarBytes(metodo: string, caminho: string, op: Opcoes = {}): Promise<ArrayBuffer> {
+  const r = await comRenovacao(metodo, caminho, op);
+  return r.ok ? r.arrayBuffer() : ler<ArrayBuffer>(r);
+}
+
 async function comRenovacao(metodo: string, caminho: string, op: Opcoes): Promise<Response> {
   const r = await enviar(metodo, caminho, op);
   if (r.status === 401 && op.auth !== false && sessao) {

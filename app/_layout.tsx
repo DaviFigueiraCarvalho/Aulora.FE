@@ -57,9 +57,6 @@ function Navegacao() {
           <Stack.Screen name="direcao" />
         </Stack.Protected>
         <Stack.Protected guard={__DEV__}>
-          <Stack.Screen name="prototipo" options={{ headerShown: true }} />
-          <Stack.Screen name="prototipo-sqlite" options={{ headerShown: true }} />
-          <Stack.Screen name="diario" options={{ headerShown: true }} />
           <Stack.Screen name="galeria" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>

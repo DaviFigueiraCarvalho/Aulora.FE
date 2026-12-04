@@ -66,3 +66,19 @@ Sem dependências novas.
 | `src/domain/media.ts`: espelho de `CalculadoraMedia` com os mesmos casos do backend | Feito | 27 testes |
 | `src/escrita/enviar.ts`: ponto único de envio com GUID de cliente (Fase 7 pluga a fila) | Feito | 3 testes |
 Metas de UX (30 s / 2 toques): NÃO medidas (ver `GAPS.md`). Validações: typecheck, lint, 118 testes, `expo export` web e android (bundle). Nativo NÃO executado. Sem dependências novas.
+
+## Fase 6 — Mapão real e fechamento de período
+| Item | Estado | Verificado |
+|---|---|---|
+| Mapão real (`src/mapao`): `GET /mapao` consolidado (todas as páginas), avaliações e notas por disciplina; colunas = avaliações da escola + média + faltas + frequência + situação; visão "todas as disciplinas" (média e frequência de cada uma) | Feito | typecheck, lint, 123 testes; tela NÃO vista (sem API com banco) |
+| Edição inline: nota (professor: `PUT /avaliacoes/{id}/notas/{matriculaId}`), média direta (`PUT /avaliacoes/media-direta`), correção da gestão com motivo (`.../gestao`), apagar = desfazer com motivo; valor mostrado só muda quando o servidor responde (sem otimismo; célula mostra "salvando…") | Feito | Regras testadas; fluxo contra servidor NÃO |
+| Web: setas, Tab/Shift+Tab e Enter navegam como planilha; celular: nome fixo, rolagem horizontal, um toque abre a célula | Feito | Teclado NÃO exercitado em navegador |
+| Virtualização: só as linhas visíveis (+folga) são montadas, altura fixa | Feito | Função `janela` testada; desempenho NÃO medido |
+| Destaque (MAP-07): flags do servidor, em texto ("Abaixo da média", "Faltas acima do limite", "abaixo", "faltas demais"), nunca só cor | Feito | Teste |
+| Visões por perfil: professor (escopo do servidor), coordenação (só consulta), secretaria/direção (correção com motivo, fechamento); troca de turma/disciplina/período mantém o dado anterior e a rolagem enquanto carrega | Feito | Teste de modo por perfil |
+| Fechar período (confirmação diz o que trava), reabrir (só Direção, motivo obrigatório); célula travada explica o motivo ao toque | Feito | Teste do bloqueio; contra servidor NÃO |
+| Exportação PDF/Excel (`GET /exportacoes/mapao`): web baixa; nativo grava no cache e abre a folha de compartilhar | Feito | Export web e bundle Android compilam; compartilhar em aparelho NÃO |
+| Cache por consulta (`src/mapao/cache.ts`), invalidado por turma após cada escrita e limpo no logout | Feito | Teste |
+| `src/prototype/` e rotas `/prototipo`, `/prototipo-sqlite`, `/diario` removidos | Feito | busca |
+Dependências novas: `expo-file-system` e `expo-sharing` (entregar PDF/Excel binário no nativo; sem elas só dava para compartilhar texto).
+Validações: typecheck, lint, 123 testes, `expo export` web e android (bundle). Nativo e inspeção visual NÃO executados. RNF-08 (lista da turma em ≤ 2 s) NÃO medido: sem API com banco para o throttling.

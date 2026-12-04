@@ -38,11 +38,11 @@ Nenhum hex fora de `src/theme/tokens.ts`.
 - Sessão longa: ao abrir, restaura em silêncio. App: refresh token no SecureStore, enviado no corpo. Web: refresh SÓ em cookie HttpOnly (`credentials: include` + header `X-Aulora-Client: web`); access token só em memória. Um refresh por vez.
 - Rotas por perfil são pastas reais (`app/professor`, `secretaria`, `coordenacao`, `direcao`): grupos `(x)` colidiriam em `/`. Login e escola ficam em `app/login.tsx` e `app/escola.tsx` (guardadas por `Stack.Protected`).
 - Capacidades (`useCapacidade`) e configurações (`useConfig`) são carregadas no início da sessão; módulo desligado some do menu e a URL direta cai em "Área indisponível".
-- Protótipos (`/prototipo`, `/diario`, `/galeria`) só em desenvolvimento.
+- Galeria de componentes (`/galeria`) só em desenvolvimento.
 - Bloqueio biométrico opcional (conta → "Bloquear com biometria"); só nativo.
 
 ## Estado
-Fase 1: só o protótipo descartável do mapão (`src/prototype/`, rota `/prototipo`) e o teste de banco local (`/prototipo-sqlite`). Ver `docs/decisoes.md`, `FRONTEND_STATUS.md`, `GAPS.md`.
+Mapão real (Fase 6) em `src/mapao`: professor em Turmas → Mapão; coordenação, secretaria e direção no menu. O protótipo da Fase 1 foi removido. Ver `FRONTEND_STATUS.md`, `GAPS.md`.
 
 ## Design system (Fase 2)
 - Componentes em `src/ui` (importe de `@/ui`); tokens e tema em `src/theme`. Contexto de produto e de design: `PRODUCT.md` e `DESIGN.md`.

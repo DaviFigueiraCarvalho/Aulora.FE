@@ -13,6 +13,7 @@ export const NAV: Record<Exclude<Perfil, "professor">, ItemNav[]> = {
     { secao: "alunos", rotulo: "Alunos" },
     { secao: "matriculas", rotulo: "Matrículas" },
     { secao: "turmas", rotulo: "Turmas" },
+    { secao: "mapao", rotulo: "Mapão" },
     { secao: "calendario", rotulo: "Calendário" },
     { secao: "documentos", rotulo: "Documentos" },
     { secao: "pagamentos", rotulo: "Pagamentos", modulo: "financeiro" },
@@ -20,9 +21,10 @@ export const NAV: Record<Exclude<Perfil, "professor">, ItemNav[]> = {
   ],
   coordenacao: [
     { secao: "turmas", rotulo: "Turmas" },
-    { secao: "fechamentos", rotulo: "Fechamentos" },
+    { secao: "mapao", rotulo: "Mapão" },
   ],
   direcao: [
+    { secao: "mapao", rotulo: "Mapão e fechamento" },
     { secao: "usuarios", rotulo: "Usuários" },
     { secao: "minha-assinatura", rotulo: "Minha assinatura" },
     { secao: "auditoria", rotulo: "Auditoria" },

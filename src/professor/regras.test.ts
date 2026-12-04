@@ -81,5 +81,5 @@ describe("período", () => {
     expect(esquemaDaTurma(es, { serieId: 8, segmentoId: 6 })?.id).toBe(1);
     expect(esquemaDaTurma([{ id: 2, segmentoId: 5 }], { serieId: 8, segmentoId: 6 })).toBeNull();
   });
-  it("período fechado explica o motivo e quem reabre", () => expect(motivoDePeriodoFechado("1º Bim")).toMatch(/fechado.*Coordenação ou à Direção/));
+  it("período fechado explica o motivo e quem reabre", () => expect(motivoDePeriodoFechado("1º Bim")).toMatch(/fechado.*reabertura à Direção/));
 });

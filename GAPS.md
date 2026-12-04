@@ -81,3 +81,15 @@
 8. **Fila offline**: todo envio passa por `enviarEscrita` (GUID de cliente em `id`, tipos Chamada/Nota/Conteudo = `TipoOperacaoSync`); a Fase 7 liga `ligarDespacho`. O banner de rede agora diz que lançar precisa de internet.
 9. **Dependências**: nenhuma nova (`expo-crypto` já existia; usado para o GUID).
 10. Rotas internas (`aula/[id]`, `turma/[id]`, `notas/[id]`) usam `Href` com string porque os tipos de rotas gerados estão defasados até o próximo `expo start`.
+
+# Gaps e padrões aplicados (Fase 6)
+
+1. **Telas não vistas e desempenho não medido**: sem API com banco, o mapão só passou por typecheck, lint, testes e bundle (web e Android). RNF-08 (≤ 2 s) e o `critique/polish/adapt/harden` visual ficam para a primeira rodada com servidor (390 px e 1400 px). Aplicados por revisão de código: alvos ≥ 44 px (células de 56 px), rótulos, foco visível, destaque em texto, estados vazio/erro/carregando/sem rede, filtros recolhíveis no celular.
+2. **Virtualização manual** (janela de linhas por `onScroll`, altura fixa), em vez de `FlatList`, porque o nome fica numa coluna parada ao lado da rolagem horizontal; as duas colunas precisam da mesma fatia. Ver `janela` em `regras.ts`.
+3. **Prototype removido por inteiro**, inclusive o diário (`src/prototype/Diario.tsx`) e o teste de SQLite. O diário de classe (presença dia a dia, edição de falta e conteúdo) NÃO tem tela real além da Chamada da Fase 5: **pendente de decisão**, recuperar do histórico se for desejado.
+4. **Valor máximo da nota** para validar o que se digita: vem da avaliação (`valorMaximo`); sem avaliação usa 10 (decisão do dono), e o servidor valida de verdade.
+5. **Correção da gestão em célula vazia**: o app envia `/gestao` mesmo sem nota anterior; se o servidor recusar, o erro aparece no diálogo.
+6. **TI**: reabrir período é só Diretor no backend; TI vê o botão de fechar mas não o de reabrir.
+7. **Gestão e média direta**: a gestão não edita a média direta (o servidor exige o professor da disciplina); a célula explica isso ao toque.
+8. **Exportação no nativo** usa `expo-file-system` + `expo-sharing` (novas); não testada em aparelho. O arquivo vai para o cache do aparelho e não é apagado pelo app.
+9. **Destaque branco da marca** (gap da Fase 1) continua pendente de confirmação.

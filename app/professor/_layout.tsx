@@ -25,6 +25,7 @@ export default function Layout() {
         {/* Telas de trabalho: fora da barra, mas com o voltar do sistema (Android) funcionando. */}
         <Tabs.Screen name="aula/[id]" options={{ href: null, title: "Chamada" }} />
         <Tabs.Screen name="turma/[id]" options={{ href: null, title: "Turma" }} />
+        <Tabs.Screen name="mapao" options={{ href: null, title: "Mapão" }} />
         <Tabs.Screen name="notas/[id]" options={{ href: null, title: "Notas" }} />
       </Tabs>
     </AreaAutenticada>

@@ -7,7 +7,7 @@ import { listarEsquemas, listarTurmas, obterTurma } from "@/api/secretaria";
 import { Escolha, Estado, Lista, SeletorAno, useAnoLetivo, useCarga, type Opcao } from "@/secretaria/comum";
 import { espaco, raio } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
-import { EstadoVazio, Superficie, Tela, Texto } from "@/ui";
+import { Botao, EstadoVazio, Superficie, Tela, Texto } from "@/ui";
 import { anelFoco, type EstadoPressable } from "@/ui/estado";
 import { AvisoSemRede } from "./comum";
 import { esquemaDaTurma, isoLocal, periodoAtual } from "./regras";
@@ -64,6 +64,7 @@ export function TurmaDetalhe({ id }: { id: number }) {
   return (
     <Tela>
       <Texto variante="titulo">{base.dados?.turma.nomeExibido ?? "Turma"}</Texto>
+      <View style={{ flexDirection: "row" }}><Botao rotulo="Abrir o mapão" variante="secundario" onPress={() => r.push(`/professor/mapao?turmaId=${id}` as Href)} /></View>
       <AvisoSemRede />
       <Estado erro={base.erro} carregando={base.dados === null && !base.erro} onTentar={base.recarregar} rotulo="Carregando a turma" />
       {base.dados && !esquema ? <Superficie><EstadoVazio titulo="Esta turma ainda não tem períodos" descricao="A secretaria define os períodos (bimestres, trimestres) no calendário." /></Superficie> : null}

@@ -21,7 +21,8 @@
         {
           "faceIDPermission": "Usar o rosto para desbloquear o Aulora."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

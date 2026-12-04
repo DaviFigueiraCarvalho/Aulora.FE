@@ -20,6 +20,8 @@ export interface CelulaEditavelProps {
   onAbrir: () => void;
   /** Devolve `true` se aceitou. `avancar` = Enter (passa ao próximo); `porBlur` = perdeu o foco. */
   onConfirmar: (texto: string, avancar: boolean, porBlur: boolean) => boolean;
+  /** Teclado de planilha (web): setas e Tab confirmam e pedem o deslocamento (linhas, colunas). */
+  onNavegar?: (dLinha: number, dColuna: number) => void;
 }
 
 /** Mostra o valor; um toque abre o campo. Só a célula ativa monta um TextInput (centenas de inputs pesam no nativo). */
@@ -45,7 +47,9 @@ export const CelulaEditavel = memo(function CelulaEditavel(p: CelulaEditavelProp
 });
 
 // Montada só na célula ativa: o estado do texto nasce do valor atual, sem efeito de sincronização.
-function Entrada({ valor, rotulo, teclado = "decimal-pad", onConfirmar }: CelulaEditavelProps) {
+const TECLAS: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+
+function Entrada({ valor, rotulo, teclado = "decimal-pad", onConfirmar, onNavegar }: CelulaEditavelProps) {
   const t = useTema();
   const [texto, setTexto] = useState(valor);
   const encerrada = useRef(false);
@@ -60,6 +64,14 @@ function Entrada({ valor, rotulo, teclado = "decimal-pad", onConfirmar }: Celula
       accessibilityLabel={rotulo}
       style={[tipografia.corpo, { width: "100%", height: "100%", textAlign: "center", color: t.texto, borderWidth: 2, borderColor: t.foco, backgroundColor: t.superficie }]}
       onSubmitEditing={() => { if (onConfirmar(texto, true, false)) encerrada.current = true; }}
+      onKeyPress={(e) => {
+        if (!onNavegar) return;
+        const k = e.nativeEvent.key;
+        const d = k === "Tab" ? ([0, (e.nativeEvent as { shiftKey?: boolean }).shiftKey ? -1 : 1] as [number, number]) : TECLAS[k];
+        if (!d) return;
+        e.preventDefault();
+        if (onConfirmar(texto, false, false)) { encerrada.current = true; onNavegar(d[0], d[1]); }
+      }}
       onBlur={() => { if (!encerrada.current) onConfirmar(texto, false, true); }}
     />
   );

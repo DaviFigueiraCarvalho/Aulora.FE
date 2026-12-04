@@ -49,7 +49,6 @@ export function MenuConta({ aberto, onFechar }: { aberto: boolean; onFechar: () 
           <Botao rotulo="Sair de todos os dispositivos" variante="destrutivo" carregando={ocupado}
             descricao="Encerra a sessão neste e em todos os outros aparelhos" onPress={() => void executar(() => gestor.sairDeTodos())} />
           {!CLIENTE_WEB && codigo ? <Botao rotulo="Trocar de escola" variante="fantasma" onPress={() => void executar(async () => { await gestor.sair(); await esquecer(); })} /> : null}
-          {__DEV__ ? <Botao rotulo="Protótipos (dev)" variante="fantasma" onPress={() => { onFechar(); r.push("/prototipo"); }} /> : null}
         </View>
       </View>
     </Dialogo>

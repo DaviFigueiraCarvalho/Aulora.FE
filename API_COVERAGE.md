@@ -50,3 +50,17 @@ Contrato pendente (chamada real isolada): `GET/PUT /turmas/{id}/disciplinas`, ve
 | PUT `/avaliacoes/{id}/notas` (lote), POST `/avaliacoes/{id}/notas/{matriculaId}/desfazer` | Notas (via `enviarEscrita`) | 409 (versão/período fechado) e 422 na ação; valores inválidos bloqueados antes |
 | GET `/turmas`, `/turmas/{id}`, `/turmas/{id}/alunos`, GET `/esquemas-periodos`, `/esquemas-periodos/{id}` | Turmas, Turma, Notas | erro com retry |
 Não consumidos: `PUT /avaliacoes/{id}/notas/{matriculaId}` (o lote cobre também a nota única), `/notas/{matriculaId}/gestao` (Coordenação), `PUT /avaliacoes/media-direta` (mapão, Fase 6), `POST/PUT /avaliacoes` (a escola define as colunas), `/mapao`, `/sync/*` (Fase 7). Contrato pendente reaproveitado: `GET /disciplinas` (ver pendentes).
+
+## Fase 6 — Mapão e fechamento
+| Endpoint | Tela | Erros tratados |
+|---|---|---|
+| GET `/mapao` (todas as páginas de 100) | Mapão (professor, coordenação, secretaria, direção) | 403/404/422 com retry; sem conexão |
+| GET `/avaliacoes`, GET `/avaliacoes/{id}/notas` | Mapão (uma disciplina) | idem |
+| PUT `/avaliacoes/{id}/notas/{matriculaId}` | Mapão, célula de avaliação (professor) | 409 (versão/período fechado → orientação), 422 por célula |
+| PUT `/avaliacoes/media-direta` | Mapão, coluna Média (professor) | idem |
+| PUT `/avaliacoes/{id}/notas/{matriculaId}/gestao` | Mapão (secretaria/direção, com motivo) | 403/409/422 no diálogo |
+| POST `/avaliacoes/{id}/notas/{matriculaId}/desfazer` | Mapão (célula esvaziada, com motivo) | 409/422 no diálogo |
+| POST `/esquemas-periodos/{id}/periodos/{periodoId}/fechar` e `/reabrir` | Mapão (barra do período) | 403/409/422 viram aviso |
+| GET `/exportacoes/mapao?formato=Pdf|Xlsx` | Mapão (PDF/Excel) | erro em aviso |
+| GET `/turmas/{id}`, `/esquemas-periodos` | Mapão (esquema e períodos da turma) | retry |
+Não consumidos: `GET /resultados-periodo` (o `/mapao` já traz média e situação).

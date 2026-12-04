@@ -97,7 +97,7 @@ describe("dado pessoal fora de logs, URLs e mensagens", () => {
   const fontes: string[] = [];
   const andar = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) andar(p); else if (/\.tsx?$/.test(n) && !/\.test\.|schema\.d/.test(n)) fontes.push(p); } };
   andar("src"); andar("app");
-  const prod = fontes.filter((f) => !/[\\/](prototype|dev)[\\/]/.test(f));
+  const prod = fontes.filter((f) => !/[\\/](dev)[\\/]/.test(f));
   it("sem dangerouslySetInnerHTML, innerHTML, target=_blank sem noopener, nem console em produção", () => {
     for (const f of prod) {
       const c = readFileSync(f, "utf8");
@@ -107,8 +107,8 @@ describe("dado pessoal fora de logs, URLs e mensagens", () => {
     }
   });
   it("sem CSV/Excel montado no cliente (exportação é arquivo do backend)", () => {
-    // salvarArquivo só entrega ao usuário o arquivo que o servidor gerou (não monta CSV).
-    for (const f of prod.filter((x) => !/salvarArquivo/.test(x))) expect(readFileSync(f, "utf8"), f).not.toMatch(/text\/csv|new Blob\(|\.csv/);
+    // salvarArquivo e mapao/arquivo só entregam ao usuário o arquivo que o servidor gerou (não monta CSV).
+    for (const f of prod.filter((x) => !/salvarArquivo|mapao[\\/]arquivo/.test(x))) expect(readFileSync(f, "utf8"), f).not.toMatch(/text\/csv|new Blob\(|\.csv/);
   });
   it("token e dados de aluno não são colocados em localStorage/AsyncStorage", () => {
     for (const f of prod) {
