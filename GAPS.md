@@ -27,3 +27,18 @@
 10. `theme/contraste.ts` contém os polos `#000000`/`#ffffff` do cálculo; é parte do tema, não de telas.
 11. Acessibilidade verificada só em código/web; leitor de tela, `accessibilityLiveRegion` no nativo e fonte ajustável precisam de aparelho. Em web a fonte é px fixo (não acompanha a escala do navegador).
 12. Sem testes de renderização de componente (sem React Native Testing Library, para não somar dependência): os testes cobrem as cores/estados (funções puras) e a lógica de tema.
+
+# Gaps e padrões aplicados (Fase 3)
+
+1. **Rotas por pasta real, não grupos `(perfil)`**: grupos de perfis diferentes colidem em `/` e `/turmas`. Ficou `app/professor|secretaria|coordenacao|direcao`. `login`/`escola` ficaram na raiz de `app/` (grupo `(auth)` quebrava `Stack.Protected`: o nome `(auth)/login` não casa com a rota).
+2. **Seções futuras** de secretaria/coordenação/direção usam UMA rota dinâmica `[secao]` por perfil, guiada por `src/shell/navegacao.ts`, em vez de um arquivo por tela. Cada fase troca a seção pela tela real.
+3. **Configurações para não-Direção** não existem no contrato (ver `ENDPOINTS_PENDENTES.md`). `useConfig` devolve `undefined` e nenhuma tela usa terminologia fixa ainda.
+4. **Perfil inicial** = função mais alta (Direção > Coordenação > Secretaria > Professor); quem acumula funções troca em Conta → "Entrar como". Decidir se no celular o professor deve ser o padrão.
+5. **AdminPlataforma** não usa este app (é o Aulora.Admin): vê aviso e "Sair".
+6. **Recuperação de senha e 2FA**: desligados no servidor. O login mostra o campo do código só se `features.doisFatores`; não há telas de ativação nem de recuperação. **Passkey/link mágico**: gap documentado.
+7. **Biometria** só em código/bundle: nunca exercitada em aparelho. Bloqueia ao abrir e após 30 s em segundo plano.
+8. **Verificação visual**: só a moldura de entrada (celular 500 px e web 1400 px, escuro) com API falsa que respondia 401; shell por perfil, menu, login com tema da escola e modo claro NÃO foram vistos em tela (sem API com banco). A tela de erro no 390 px aparentou recorte porque o Chrome headless usa no mínimo 500 px.
+9. **Web local**: restauração tenta o cookie; sem API a tela mostra "Sem conexão com o servidor" em vez do código da escola. Cookie `Secure` + `SameSite`: em produção o app e a API precisam do mesmo domínio base (`api.{dominio}`).
+10. Dependências novas: `expo-secure-store` (refresh no Keychain/Keystore), `expo-local-authentication` (biometria), `@react-native-community/netinfo` (indicador de offline).
+11. `api.json` gerado subindo a API em Development sem banco (`Database__ApplyMigrationsOnStartup=false`).
+12. `useCapacidade` e `/features` sem token (`auth:false`): a escola vem do código/subdomínio.

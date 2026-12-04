@@ -15,10 +15,13 @@
     "gen:api": "openapi-typescript api.json -o src/api/schema.d.ts"
   },
   "dependencies": {
+    "@react-native-community/netinfo": "12.0.1",
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
     "expo-linking": "~58.0.17",
+    "expo-local-authentication": "~58.0.3",
     "expo-router": "~58.0.33",
+    "expo-secure-store": "~58.0.3",
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
     "nativewind": "^4.2.7",

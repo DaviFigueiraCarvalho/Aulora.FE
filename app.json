@@ -7,9 +7,24 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router", "expo-sqlite"],
-    "experiments": { "typedRoutes": true },
-    "ios": { "supportsTablet": true, "bundleIdentifier": "br.aulora.app" },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Usar o rosto para desbloquear o Aulora."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.aulora.app"
+    },
     "android": {
       "package": "br.aulora.app",
       "adaptiveIcon": {
@@ -20,6 +35,10 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" }
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

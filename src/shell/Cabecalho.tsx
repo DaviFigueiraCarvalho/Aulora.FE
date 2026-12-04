@@ -1,0 +1,49 @@
+import { useState } from "react";
+import { Image, Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useUsuario } from "@/auth/sessao";
+import { useEscola } from "@/escola/EscolaProvider";
+import { useOnline } from "@/offline/useOnline";
+import { espaco } from "@/theme/tokens";
+import { useTema } from "@/theme/ThemeProvider";
+import { BannerOffline, Texto } from "@/ui";
+import { alvoMinimo, anelFoco, type EstadoPressable } from "@/ui/estado";
+import { MenuConta } from "./MenuConta";
+
+/** Faixa de topo: escola à esquerda, conta à direita, aviso de sem conexão logo abaixo. `aoMenu` só no layout compacto. */
+export function Cabecalho({ aoMenu }: { aoMenu?: () => void }) {
+  const t = useTema();
+  const u = useUsuario();
+  const { tema } = useEscola();
+  const online = useOnline();
+  const ins = useSafeAreaInsets();
+  const [conta, setConta] = useState(false);
+  const logo = tema?.logoUrl?.startsWith("https://") ? tema.logoUrl : null;
+  return (
+    <View>
+      <View style={{ backgroundColor: t.principal, paddingTop: ins.top, paddingLeft: ins.left + espaco.md, paddingRight: ins.right + espaco.md, flexDirection: "row", alignItems: "center", gap: espaco.sm, minHeight: 56 + ins.top }}>
+        {aoMenu ? <Botaozinho rotulo="Menu" onPress={aoMenu} /> : null}
+        {logo ? <Image source={{ uri: logo }} accessibilityIgnoresInvertColors accessibilityLabel={`Logo de ${tema?.nome ?? "escola"}`} style={{ width: 28, height: 28 }} resizeMode="contain" /> : null}
+        <Texto variante="corpoForte" cor="sobrePrincipal" numberOfLines={1}>{u.escolaNome ?? tema?.nome ?? "Aulora"}</Texto>
+        <View style={{ flex: 1 }} />
+        <Botaozinho rotulo={u.nome ?? u.username ?? "Conta"} onPress={() => setConta(true)} descricao="Abrir menu da conta" />
+      </View>
+      <BannerOffline offline={!online} />
+      <MenuConta aberto={conta} onFechar={() => setConta(false)} />
+    </View>
+  );
+}
+
+function Botaozinho({ rotulo, onPress, descricao }: { rotulo: string; onPress: () => void; descricao?: string }) {
+  const t = useTema();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={descricao ?? rotulo}
+      style={(s: EstadoPressable) => [alvoMinimo, { justifyContent: "center", paddingHorizontal: espaco.sm, maxWidth: 220, opacity: s.pressed ? 0.7 : 1 }, s.focused && { ...anelFoco(t), outlineColor: t.sobrePrincipal }]}
+    >
+      <Texto variante="rotulo" cor="sobrePrincipal" numberOfLines={1}>{rotulo}</Texto>
+    </Pressable>
+  );
+}

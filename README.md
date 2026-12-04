@@ -1,4 +1,4 @@
-# Aulora.App
+# Aulora.FE
 
 Frontend do Aulora (web, iOS, Android) em Expo + React Native + react-native-web, uma base de código.
 
@@ -23,14 +23,23 @@ cp .env.example .env # ajuste os valores
 | `EXPO_PUBLIC_API_URL` | URL base da API |
 | `EXPO_PUBLIC_COLOR_MAIN` | cor PRINCIPAL da marca (`#RRGGBB`) |
 | `EXPO_PUBLIC_COLOR_ACCENT` | cor de DESTAQUE da marca (`#RRGGBB`) |
+| `EXPO_PUBLIC_BASE_DOMAIN` | web: domínio base das escolas (`https://{escola}.{dominio}`); o subdomínio identifica a escola. Vazio em desenvolvimento: usa o código digitado |
 
 A interface é bicolor: tudo mais (neutros, estados, modo escuro, texto sobre cor) é derivado das duas em `src/theme/tokens.ts`, com contraste WCAG AA validado em `src/theme/contraste.ts`. Valor inválido: erro explícito em desenvolvimento; em produção cai no par padrão. No plano Personalizado o par vem da API e substitui este.
 **`EXPO_PUBLIC_*` é embutido no build: trocar a cor exige reiniciar o servidor (`npx expo start -c`) ou refazer o build.**
 Nenhum hex fora de `src/theme/tokens.ts`.
 
 ## Gerar os tipos do OpenAPI
-1. Suba a API e salve o Swagger v1: `curl http://localhost:5000/swagger/v1/swagger.json -o api.json` (ajuste a porta).
+1. Suba a API em Development e salve o Swagger v1: `curl http://localhost:5000/swagger/v1/swagger.json -o api.json` (ajuste a porta). Sem PostgreSQL basta `Database__ApplyMigrationsOnStartup=false`, uma `ConnectionStrings__DefaultConnection` qualquer e `Jwt__Key`: o Swagger sobe sem banco.
 2. `npm run gen:api`. Não edite `src/api/schema.d.ts`.
+
+## Login, sessão e rotas (Fase 3)
+- Escola: web por subdomínio (o servidor deduz do `Origin`); app por código digitado no primeiro acesso e lembrado (SecureStore). Tema público (`/public/tema`) é aplicado antes do login.
+- Sessão longa: ao abrir, restaura em silêncio. App: refresh token no SecureStore, enviado no corpo. Web: refresh SÓ em cookie HttpOnly (`credentials: include` + header `X-Aulora-Client: web`); access token só em memória. Um refresh por vez.
+- Rotas por perfil são pastas reais (`app/professor`, `secretaria`, `coordenacao`, `direcao`): grupos `(x)` colidiriam em `/`. Login e escola ficam em `app/login.tsx` e `app/escola.tsx` (guardadas por `Stack.Protected`).
+- Capacidades (`useCapacidade`) e configurações (`useConfig`) são carregadas no início da sessão; módulo desligado some do menu e a URL direta cai em "Área indisponível".
+- Protótipos (`/prototipo`, `/diario`, `/galeria`) só em desenvolvimento.
+- Bloqueio biométrico opcional (conta → "Bloquear com biometria"); só nativo.
 
 ## Estado
 Fase 1: só o protótipo descartável do mapão (`src/prototype/`, rota `/prototipo`) e o teste de banco local (`/prototipo-sqlite`). Ver `docs/decisoes.md`, `FRONTEND_STATUS.md`, `GAPS.md`.
