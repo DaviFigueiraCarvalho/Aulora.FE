@@ -42,3 +42,15 @@
 10. Dependências novas: `expo-secure-store` (refresh no Keychain/Keystore), `expo-local-authentication` (biometria), `@react-native-community/netinfo` (indicador de offline).
 11. `api.json` gerado subindo a API em Development sem banco (`Database__ApplyMigrationsOnStartup=false`).
 12. `useCapacidade` e `/features` sem token (`auth:false`): a escola vem do código/subdomínio.
+
+# Gaps e padrões aplicados (Fase 10)
+
+1. **Cache offline ainda sem dado**: o cofre (SQLCipher + chave no SecureStore) está pronto, mas o cache offline do professor é da Fase 7; ela DEVE abrir bancos com `abrirBancoCifrado`. O banco de seleções (`aulora-selects.db`, só id/nome de listas) segue sem cifra e fora do `apagarCacheLocal`; avaliar se contém dado de aluno quando for alimentado.
+2. **`useSQLCipher`** exige rebuild nativo (prebuild/EAS); em Expo Go não funciona. Não verificado em aparelho.
+3. **Captura de tela**: iOS não bloqueia print; só gravação. Documentado no checklist.
+4. **Passkey/jailbreak/pinagem**: fora do escopo; decisão futura.
+5. **Dependabot**: o arquivo é compartilhado na raiz do repo; o backend deve acrescentar a entrada `nuget` no mesmo arquivo, sem sobrescrever.
+6. **2FA no login** depende do código `dois-fatores-requerido` lido do backend; confirmar quando o recurso for ligado.
+7. **Reset administrativo**: a Direção digita a senha provisória (não geramos aleatória no cliente para não somar polyfill de `crypto`); a entrega à pessoa é fora do sistema.
+8. **Teste de XSS** é por varredura de código (React Native não interpreta HTML); sem teste de renderização (sem RNTL, decisão da Fase 2).
+9. Telas novas não foram vistas no navegador/aparelho (sem API com banco); só typecheck, lint, testes e export.

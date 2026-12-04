@@ -48,3 +48,9 @@ Fase 1: só o protótipo descartável do mapão (`src/prototype/`, rota `/protot
 - Componentes em `src/ui` (importe de `@/ui`); tokens e tema em `src/theme`. Contexto de produto e de design: `PRODUCT.md` e `DESIGN.md`.
 - Galeria de componentes (só em desenvolvimento): `/galeria`, em claro/escuro e com dois pares de marca.
 - Componente novo com cor nova: acrescente o par em `src/ui/paresDeCor.ts`; `npm test` valida o contraste AA em 4 pares de marca × claro/escuro.
+
+## Segurança (Fase 10)
+- `EXPO_PUBLIC_CACHE_OFFLINE_DIAS` (padrão 14): dias sem sincronizar até apagar o cache do aparelho. Embutida no build.
+- Web: cabeçalhos/CSP em `public/_headers` e `hospedagem/nginx.conf.exemplo`; ver `docs/seguranca-web.md`.
+- `app.json` usa `useSQLCipher` no `expo-sqlite`: precisa de build nativo (não roda no Expo Go).
+- `npm run audit` falha em severidade alta (roda no CI). Matriz completa: `FRONTEND_SECURITY_CHECKLIST.md`.

@@ -1,22 +1,27 @@
 import { useRef, useState, type ComponentRef } from "react";
 import { TextInput } from "react-native";
-import { mensagemDeErro } from "@/api/client";
+import { useRouter } from "expo-router";
+import { ErroApi, mensagemDeErro } from "@/api/client";
 import { CLIENTE_WEB, nomeDoDispositivo } from "@/auth/plataforma";
 import { gestor, useSessao } from "@/auth/sessao";
 import { useEscola } from "@/escola/EscolaProvider";
+import { recursoAtivo } from "@/seguranca/regras";
 import { Entrada } from "@/shell/Entrada";
-import { Botao, Campo, EstadoErro } from "@/ui";
+import { Botao, Campo, EstadoErro, Texto } from "@/ui";
 
 export default function Login() {
   const { codigo, features, esquecer } = useEscola();
   const sessao = useSessao();
+  const r = useRouter();
+  const [pedirCodigo, setPedirCodigo] = useState(false);
+  const recuperacao = recursoAtivo(features, "recuperacaoSenha");
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [doisFatores, setDoisFatores] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const senhaRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const pronto = usuario.trim() !== "" && senha !== "";
+  const pronto = usuario.trim() !== "" && senha !== "" && (!pedirCodigo || doisFatores.trim() !== "");
 
   async function entrar() {
     if (!pronto || enviando) return;
@@ -24,10 +29,11 @@ export default function Login() {
     try {
       await gestor.entrar({
         username: usuario.trim(), password: senha, escola: codigo, dispositivo: nomeDoDispositivo(),
-        codigoDoisFatores: doisFatores.trim() || null,
+        codigoDoisFatores: pedirCodigo ? doisFatores.trim() || null : null,
       });
     } catch (e) {
-      setErro(mensagemDeErro(e)); setSenha("");
+      if (e instanceof ErroApi && e.codigo === "dois-fatores-requerido") { setPedirCodigo(true); setErro(null); }
+      else { setErro(mensagemDeErro(e)); setSenha(""); setDoisFatores(""); }
     } finally { setEnviando(false); }
   }
   const aviso = sessao.tipo === "anonima" ? sessao.aviso : undefined;
@@ -39,11 +45,16 @@ export default function Login() {
         returnKeyType="next" onSubmitEditing={() => senhaRef.current?.focus()} editable={!enviando} />
       <Campo ref={senhaRef} rotulo="Senha" value={senha} onChangeText={setSenha} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password"
         returnKeyType="go" onSubmitEditing={() => void entrar()} editable={!enviando} />
-      {features?.doisFatores ? (
-        <Campo rotulo="Código do autenticador" ajuda="Só se você ativou a verificação em duas etapas." value={doisFatores} onChangeText={setDoisFatores}
-          keyboardType="number-pad" autoComplete="one-time-code" editable={!enviando} />
+      {pedirCodigo && recursoAtivo(features, "doisFatores") ? (
+        <Campo rotulo="Código de verificação" ajuda="Seis dígitos do aplicativo autenticador, ou um código de recuperação." value={doisFatores} onChangeText={setDoisFatores}
+          keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus editable={!enviando} onSubmitEditing={() => void entrar()} />
       ) : null}
-      <Botao rotulo="Entrar" carregando={enviando} desabilitado={!pronto} onPress={() => void entrar()} />
+      <Botao rotulo={pedirCodigo ? "Verificar e entrar" : "Entrar"} carregando={enviando} desabilitado={!pronto} onPress={() => void entrar()} />
+      {recuperacao ? (
+        <Botao rotulo="Esqueci minha senha" variante="fantasma" onPress={() => r.push("/recuperar-senha" as never)} />
+      ) : (
+        <Texto variante="legenda" cor="textoSuave">Esqueceu a senha? Procure a direção da escola para criar uma nova. Se você é da direção, fale com o suporte do Aulora.</Texto>
+      )}
       {!CLIENTE_WEB && codigo ? <Botao rotulo="Trocar de escola" variante="fantasma" onPress={() => void esquecer()} /> : null}
     </Entrada>
   );

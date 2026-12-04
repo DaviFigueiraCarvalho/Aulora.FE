@@ -4,6 +4,7 @@ import { ligarSessao } from "@/api/client";
 import * as api from "@/api/auth";
 import { criarGestor } from "./gestor";
 import * as plataforma from "./plataforma";
+import { apagarCacheLocal } from "@/seguranca/cofre";
 
 export const gestor = criarGestor({
   web: plataforma.CLIENTE_WEB,
@@ -11,6 +12,7 @@ export const gestor = criarGestor({
   gravarRefresh: plataforma.gravarRefresh,
   login: api.login, refresh: api.refresh, logout: api.logout, logoutAll: api.logoutAll,
   usuarioAtual: () => api.usuarioAtual(),
+  limparLocal: apagarCacheLocal,
 });
 ligarSessao({ token: gestor.token, renovar: gestor.renovar, encerrada: gestor.encerrada });
 

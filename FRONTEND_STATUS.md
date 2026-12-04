@@ -29,3 +29,18 @@ Rotas: `/` → `/prototipo`, `/prototipo-sqlite`, `/diario`, `/galeria` (só em 
 | Biometria opcional | Feito no código | Não (sem aparelho) |
 | Protótipos só em dev | Feito | — |
 Validações: `typecheck`, `lint`, 52 testes, `expo export` web e android (bundle). Nativo NÃO executado.
+
+## Fase 10 — Segurança do cliente e fluxos de e-mail (desligados)
+| Item | Estado | Verificado |
+|---|---|---|
+| Recuperar senha (`/recuperar-senha`), nova senha por token (`/redefinir-senha`) | Feito, atrás de `features.recuperacaoSenha` (invisível e inacessível por URL desligado) | Teste de guarda; telas NÃO vistas |
+| 2FA: passo de código no login (reage a `dois-fatores-requerido`), ativar com QR + códigos de recuperação uma vez, desativar com senha+código (`/seguranca`) | Feito, atrás de `features.doisFatores` | typecheck/lint; contra servidor NÃO |
+| Login com recuperação desligada | Orientação: procurar a direção (direção: o suporte) | — |
+| Troca de senha provisória obrigatória (`trocarSenha`) e troca voluntária | Feito | — |
+| Direção → Usuários → Redefinir senha (motivo obrigatório, senha limpa após enviar, últimas redefinições da auditoria) | Feito | Filtro de auditoria assumido (ver pendentes) |
+| Cache offline cifrado: **SQLCipher via expo-sqlite + chave no SecureStore** (`src/seguranca/cofre.ts`), apagado no logout/sessão encerrada e após 14 dias (`EXPO_PUBLIC_CACHE_OFFLINE_DIAS`) | Infraestrutura pronta; ainda sem dado de aluno (Fase 7 deve abrir bancos por `abrirBancoCifrado`). Web não persiste nada | Lógica testada; aparelho NÃO |
+| Véu de privacidade na troca de apps; bloqueio de captura em Segurança e Usuários | Feito | aparelho NÃO |
+| CSP/cabeçalhos (`public/_headers`, nginx), `docs/seguranca-web.md`; ESLint sem HTML cru/console; CI com `npm audit` e Dependabot | Feito | NÃO servido em host real |
+| Validação de logo (sem SVG) | Função + teste; sem tela/endpoint | — |
+Dependências novas: `expo-crypto` (bytes aleatórios para a chave do cofre), `expo-screen-capture` (bloqueio de captura), `qrcode-generator` (QR local, sem rede; ~20 KB, sem dependências). Veja `FRONTEND_SECURITY_CHECKLIST.md`.
+Validações: typecheck, lint, 67 testes, export web (com `_headers`) e bundle Android. Nativo NÃO executado.

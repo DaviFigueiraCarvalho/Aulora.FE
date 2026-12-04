@@ -24,3 +24,9 @@ Nenhum contrato assumido na Fase 1 (nenhuma tela consome a API).
 - A escola define, por período (e série/segmento), a lista ordenada de componentes (ex.: Av1, Trabalho, Simulado, Av2). O professor só lança notas; não cria nem remove colunas.
 - Média = média simples dos componentes lançados. A média também pode ser lançada direto, sem preencher componentes; ela prevalece e, apagada, volta ao cálculo.
 - Precisa de: CRUD da configuração (admin da escola) e o mapão ler as colunas dela. Hoje o protótipo usa `AVALIACOES` fixo em `src/prototype/dados.ts`.
+
+## Fase 10 — Segurança
+- **CONFIRMADO no OpenAPI**: `/auth/recuperar-senha` (202), `/auth/redefinir-senha` (token + novaSenha), `/auth/senha`, `/auth/2fa/iniciar|confirmar|desativar`, `/users/{id}/redefinir-senha` (novaSenha + motivo), `/features` (`recuperacaoSenha`, `doisFatores`). Login pede o código com 401 e `codigo = "dois-fatores-requerido"` (lido do backend).
+- **ASSUMIDO — auditoria do reset**: `GET /api/v1/auditoria?entidade=User&acao=SenhaRedefinida` com filtro no cliente por `entidadeId`. A ação é registrada como evento de segurança (`RegistrarSegurancaAsync`); se não aparecer em `/auditoria` (e só em `/platform/auditoria/seguranca`), a Direção não verá o histórico. Pedido ao backend: filtro por `entidadeId` e inclusão dessas ações na auditoria da escola. Tela: Direção → Usuários.
+- **ASSUMIDO — upload de logo/favicon pela direção**: não há endpoint (`POST /api/v1/escola/logo`, multipart, só PNG/JPEG/WebP, reprocessado no servidor, resposta com URL). Não implementado no cliente; só `erroDeLogo` (UX).
+- **ASSUMIDO — token no link**: o e-mail deve apontar para `https://{escola}.{dominio}/redefinir-senha?token=...`.

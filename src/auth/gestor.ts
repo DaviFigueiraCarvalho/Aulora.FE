@@ -18,6 +18,8 @@ export interface DepsSessao {
   logout: (t: string | null, web: boolean) => Promise<void>;
   logoutAll: () => Promise<void>;
   usuarioAtual: () => Promise<UsuarioAtual>;
+  /** Apaga o cache offline do aparelho (logout, sessão encerrada). */
+  limparLocal?: () => Promise<void>;
 }
 
 export function criarGestor(d: DepsSessao) {
@@ -34,6 +36,7 @@ export function criarGestor(d: DepsSessao) {
   async function apagar(aviso?: string) {
     token = null;
     await d.gravarRefresh(null).catch(() => {});
+    await d.limparLocal?.().catch(() => {});
     definir({ tipo: "anonima", aviso });
   }
 
@@ -82,6 +85,9 @@ export function criarGestor(d: DepsSessao) {
       await aplicar(await d.login({ ...c, cliente: d.web ? "Web" : "App" }, d.web));
       await carregarUsuario();
     },
+
+    /** Relê `/auth/me` (ex.: após trocar a senha provisória ou ativar o 2FA). */
+    recarregarUsuario: carregarUsuario,
 
     async sair() {
       const t = d.web ? null : await d.lerRefresh();

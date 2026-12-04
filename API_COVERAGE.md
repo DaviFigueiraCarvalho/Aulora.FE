@@ -14,3 +14,14 @@ Contrato: `api.json` (Swagger v1 gerado do backend em 2026-12-03) → `src/api/s
 | GET `/api/v1/configuracoes` | Configurações efetivas (só Direção) | 403 não ocorre: só chamado para Diretor |
 
 Não consumidos nesta fase (existem no contrato): `/auth/senha`, `/auth/2fa/*`, `/auth/recuperar-senha`, `/auth/redefinir-senha` (desligados até haver e-mail noreply).
+
+## Fase 10
+| Endpoint | Tela | Erros tratados |
+|---|---|---|
+| POST `/auth/recuperar-senha` | `/recuperar-senha` (só com recurso ligado) | 429, rede; resposta igual sempre |
+| POST `/auth/redefinir-senha` | `/redefinir-senha` | 422/404 (token inválido) em texto; 429 |
+| POST `/auth/senha` | Troca obrigatória e Segurança da conta | 401 senha atual, 422 regra de senha |
+| POST `/auth/2fa/iniciar`, `/confirmar`, `/desativar` | Segurança da conta | 401/403/409/422 |
+| POST `/auth/login` com `codigoDoisFatores` | `/login` (passo do código) | `dois-fatores-requerido` abre o passo; demais erros genéricos |
+| GET `/users`, POST `/users/{id}/redefinir-senha` | Direção → Usuários | 403, 404, 422; senha limpa após erro |
+| GET `/auditoria` | Redefinições anteriores (assumido) | falha vira lista vazia |

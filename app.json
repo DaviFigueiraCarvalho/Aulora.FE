@@ -9,7 +9,12 @@
     "userInterfaceStyle": "automatic",
     "plugins": [
       "expo-router",
-      "expo-sqlite",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
       "expo-secure-store",
       [
         "expo-local-authentication",

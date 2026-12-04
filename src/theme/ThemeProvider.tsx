@@ -13,6 +13,7 @@ interface Controle {
 }
 
 const Ctx = createContext<{ tokens: Tokens; controle: Controle } | null>(null);
+// eslint-disable-next-line no-console -- só em desenvolvimento, mensagem de contraste (sem dado pessoal)
 const avisar = __DEV__ ? (m: string) => console.warn(m) : undefined;
 
 /** `marcaInicial`/`escolaInicial`: só para galeria e testes. Normal: ambiente, trocado por `definirEscola` no login. */

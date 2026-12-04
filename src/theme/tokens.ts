@@ -122,3 +122,5 @@ export const movimento = {
 } as const;
 
 export const breakpoints = { medio: 600, largo: 960 } as const;
+/** QR sempre preto sobre branco: leitores exigem contraste máximo, independe da marca e do modo escuro. */
+export const QR = { fundo: "#FFFFFF", tinta: "#000000" } as const;

@@ -43,6 +43,7 @@ export function MenuConta({ aberto, onFechar }: { aberto: boolean; onFechar: () 
           <Chave rotulo="Bloquear com biometria" ajuda="Pede digital ou rosto ao reabrir o app. Não substitui o login." valor={bio.ativo}
             onChange={(v) => void definirBloqueio(v).then(() => setBio((b) => ({ ...b, ativo: v })))} />
         ) : null}
+        <Botao rotulo="Segurança da conta" variante="secundario" onPress={() => { onFechar(); r.push("/seguranca" as never); }} />
         <View style={{ gap: espaco.sm }}>
           <Botao rotulo="Sair" variante="secundario" carregando={ocupado} onPress={() => void executar(() => gestor.sair())} />
           <Botao rotulo="Sair de todos os dispositivos" variante="destrutivo" carregando={ocupado}
