@@ -1,2 +1,2 @@
-import { EmConstrucao } from "@/shell/Vazias";
-export default function Pendentes() { return <EmConstrucao titulo="Pendentes" />; }
+import { Pendentes } from "@/professor/Pendentes";
+export default Pendentes;

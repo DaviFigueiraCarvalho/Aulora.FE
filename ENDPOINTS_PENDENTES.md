@@ -40,3 +40,9 @@ Nenhum contrato assumido na Fase 1 (nenhuma tela consome a API).
 ## Fase 4 — Outros pontos assumidos
 - **CPF do responsável na edição**: `ResponsavelResponse` devolve só o CPF mascarado, mas `ResponsavelRequest` pede `cpf`. Reenviar a lista após adicionar um responsável apagaria o CPF dos antigos. Pedido: aceitar `cpf` vazio como "manter" ou devolver `id` do responsável com PUT parcial.
 - **Fechar/reabrir período** existe no contrato e fica para a fase de fechamento.
+
+## Fase 5 — Professor
+- **`GET /api/v1/disciplinas?q&page&pageSize&arquivado` — ASSUMIDO (não está no OpenAPI)**: usado em "Registrar aula" e na escolha da disciplina da turma. Pedido ao backend: `GET /turmas/{id}/disciplinas` já filtrado pelas disciplinas do professor logado, para ele não ver as que não leciona. Sem a rota, a tela mostra o erro com retry (sem lista falsa). Telas: Hoje, Turma.
+- **Nomes de disciplina em `AulaResponse`**: a aula só traz `disciplinaId`; Hoje e Pendentes mostram só a turma. Pedido: `disciplinaNome` e `turmaNome` na aula do dia.
+- **Média direta do período** (`PUT /avaliacoes/media-direta`) existe, mas não há leitura da média direta atual fora do mapão: a tela de notas não a oferece (Fase 6).
+- **Quem reabre e quando**: o texto de período fechado cita Coordenação/Direção (reabertura exige motivo no backend); não há endpoint que diga o responsável nominal.

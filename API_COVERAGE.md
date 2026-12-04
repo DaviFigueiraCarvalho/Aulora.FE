@@ -37,3 +37,16 @@ Não consumidos nesta fase (existem no contrato): `/auth/senha`, `/auth/2fa/*`, 
 | GET/POST `/esquemas-periodos`, GET/PUT `/esquemas-periodos/{id}`, POST/PUT `.../periodos` | Secretaria → Calendário | 409/422 no campo ou na ação |
 Não consumidos nesta fase: `fechar`/`reabrir` período (fechamento, coordenação), `/matriculas` lista geral, `/sync/*` (fase 7), `/alunos/{id}/desempenho`.
 Contrato pendente (chamada real isolada): `GET/PUT /turmas/{id}/disciplinas`, ver `ENDPOINTS_PENDENTES.md`.
+
+## Fase 5 — Professor
+| Endpoint | Tela | Erros tratados |
+|---|---|---|
+| GET `/aulas/do-dia`, GET `/aulas` (de/ate/turmaId) | Hoje, Pendentes, Chamada (acha a aula) | erro com retry; vazio "Sem aula hoje" |
+| POST `/aulas` | Hoje → Registrar aula | 404/409/422 na ação |
+| PUT `/aulas/{id}` | Chamada (conteúdo e atividade) | 409/422 na ação |
+| GET/PUT `/aulas/{id}/chamada` | Chamada (envio via `enviarEscrita`) | 409/422 de período fechado vira orientação (quem reabre); 403; sem rede desliga o envio |
+| GET `/aulas/resumo` | Turma (aulas dadas × previstas) | erro com retry |
+| GET `/avaliacoes`, GET `/avaliacoes/{id}/notas` | Turma, Notas | erro com retry |
+| PUT `/avaliacoes/{id}/notas` (lote), POST `/avaliacoes/{id}/notas/{matriculaId}/desfazer` | Notas (via `enviarEscrita`) | 409 (versão/período fechado) e 422 na ação; valores inválidos bloqueados antes |
+| GET `/turmas`, `/turmas/{id}`, `/turmas/{id}/alunos`, GET `/esquemas-periodos`, `/esquemas-periodos/{id}` | Turmas, Turma, Notas | erro com retry |
+Não consumidos: `PUT /avaliacoes/{id}/notas/{matriculaId}` (o lote cobre também a nota única), `/notas/{matriculaId}/gestao` (Coordenação), `PUT /avaliacoes/media-direta` (mapão, Fase 6), `POST/PUT /avaliacoes` (a escola define as colunas), `/mapao`, `/sync/*` (Fase 7). Contrato pendente reaproveitado: `GET /disciplinas` (ver pendentes).

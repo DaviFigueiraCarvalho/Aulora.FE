@@ -22,6 +22,10 @@ export default function Layout() {
         <Tabs.Screen name="index" options={{ title: "Hoje", ...aba }} />
         <Tabs.Screen name="turmas" options={{ title: "Turmas", ...aba }} />
         <Tabs.Screen name="pendentes" options={{ title: "Pendentes", ...aba }} />
+        {/* Telas de trabalho: fora da barra, mas com o voltar do sistema (Android) funcionando. */}
+        <Tabs.Screen name="aula/[id]" options={{ href: null, title: "Chamada" }} />
+        <Tabs.Screen name="turma/[id]" options={{ href: null, title: "Turma" }} />
+        <Tabs.Screen name="notas/[id]" options={{ href: null, title: "Notas" }} />
       </Tabs>
     </AreaAutenticada>
   );

@@ -68,3 +68,16 @@
 9. **Fechar/reabrir período** fica para a fase de fechamento. Esquemas não têm exclusão no contrato.
 10. **Cadastro de ano letivo, séries e segmentos** não tem tela nesta fase (só leitura nos seletores); `POST /anos-letivos` está no cliente, sem tela.
 11. **Testes**: regras puras (CPF, datas, nome da turma, períodos, resumo, 409/422 por campo/ação, permissão secretaria × professor). Sem testes de renderização (sem RNTL, decisão da Fase 2). Teste de segurança "sem CSV no cliente" agora ignora `salvarArquivo`, que só repassa o arquivo gerado pelo servidor.
+
+# Gaps e padrões aplicados (Fase 5)
+
+1. **Metas de UX NÃO medidas** (chamada de 35 alunos < 30 s; nota em ≤ 2 toques): sem emulador/dispositivo e sem API com banco. Por desenho: chamada = 0 toques para presentes + 1 por falta + 1 confirmar; nota = tocar o campo, digitar, o teclado avança sozinho; salvar em lote = 1 toque. Medir com professor é pendência.
+2. **Telas não vistas**: rotas autenticadas do professor só foram compiladas (typecheck, lint, 118 testes, export web e bundle Android). `critique/polish/adapt/harden` aplicados por revisão de código (alvos ≥ 44 px, rótulos, erro por campo, vazio/erro/carregando/sem rede, safe area no rodapé), sem passagem visual. iOS: o teclado decimal não tem tecla "próximo"; o botão "Próximo" no rodapé cobre.
+3. **Avaliações são definidas pela escola** (decisão do dono): o professor não cria coluna. Sem avaliação no período, a tela explica e manda falar com a coordenação. O backend ainda permite `POST /avaliacoes` ao professor; o app não usa.
+4. **Apagar nota** = "Desfazer nota" com motivo (o contrato não aceita valor vazio). Campo vazio não envia nada.
+5. **Casas da prévia** vêm de `EXPO_PUBLIC_NOTA_CASAS` (padrão 1, decisão do dono); regra, mínimos e pesos vêm do esquema da API. O esquema da turma é escolhido por série, depois segmento, depois geral do ano (`esquemaDaTurma`); confirmar com o backend se é a mesma regra.
+6. **Alunos da chamada/notas**: matrículas sem `fim` em `/turmas/{id}/alunos`. Confirmar se o backend já devolve só as ativas.
+7. **Chamada nova**: envia todos os registros (presentes inclusive). Chamada já feita abre com o que o servidor guardou e aceita motivo opcional da correção.
+8. **Fila offline**: todo envio passa por `enviarEscrita` (GUID de cliente em `id`, tipos Chamada/Nota/Conteudo = `TipoOperacaoSync`); a Fase 7 liga `ligarDespacho`. O banner de rede agora diz que lançar precisa de internet.
+9. **Dependências**: nenhuma nova (`expo-crypto` já existia; usado para o GUID).
+10. Rotas internas (`aula/[id]`, `turma/[id]`, `notas/[id]`) usam `Href` com string porque os tipos de rotas gerados estão defasados até o próximo `expo start`.

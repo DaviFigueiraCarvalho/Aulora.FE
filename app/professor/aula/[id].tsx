@@ -1,0 +1,7 @@
+import { useLocalSearchParams } from "expo-router";
+import { Chamada } from "@/professor/Chamada";
+
+export default function AulaRota() {
+  const p = useLocalSearchParams<{ id: string; turmaId: string; data: string }>();
+  return <Chamada aulaId={Number(p.id)} turmaId={Number(p.turmaId)} data={p.data ?? ""} />;
+}

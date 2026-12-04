@@ -55,3 +55,14 @@ Validações: typecheck, lint, 67 testes, export web (com `_headers`) e bundle A
 | Calendário: esquemas por ano e série/segmento, períodos com datas e peso, regra e mínimos, efeito em uma frase antes de salvar, aviso de documentos emitidos | Feito (criar, ver, editar regra, incluir/editar período) | testes de validação de períodos e do resumo |
 Validações: typecheck, lint, 76 testes, `expo export` web e android (bundle). Nativo e inspeção visual NÃO executados. `critique/polish/adapt/harden` aplicados por revisão de código (estados vazio/erro/carregando em toda lista, alvos ≥ 44 px, rótulos de acessibilidade, erros por campo), sem passagem visual.
 Sem dependências novas.
+
+## Fase 5 — Professor: início, chamada, notas e conteúdo
+| Item | Estado | Verificado |
+|---|---|---|
+| Hoje: aulas do dia, próxima chamada em destaque com um botão, registrar aula, "Sem aula hoje" | Feito | typecheck/lint/build; tela NÃO vista (sem API) |
+| Chamada: todos presentes, toque na falta, atraso/justificativa em "Mais", resumo fixo, confirmar uma vez, correção da chamada feita, conteúdo e atividade | Feito | testes do fluxo (35 alunos); NÃO vista |
+| Notas: avaliações da escola por disciplina/período, lote com teclado que avança, nota única, prévia da média (`src/domain`), desfazer com motivo, período fechado com motivo e quem reabre | Feito | testes de lote, prévia e período; NÃO vista |
+| Pendentes: aulas sem chamada nos últimos 30 dias | Feito | idem |
+| `src/domain/media.ts`: espelho de `CalculadoraMedia` com os mesmos casos do backend | Feito | 27 testes |
+| `src/escrita/enviar.ts`: ponto único de envio com GUID de cliente (Fase 7 pluga a fila) | Feito | 3 testes |
+Metas de UX (30 s / 2 toques): NÃO medidas (ver `GAPS.md`). Validações: typecheck, lint, 118 testes, `expo export` web e android (bundle). Nativo NÃO executado. Sem dependências novas.
