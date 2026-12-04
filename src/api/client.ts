@@ -40,16 +40,26 @@ export interface Opcoes {
 export const CABECALHO_CLIENTE = "X-Aulora-Client";
 
 export async function requisitar<T>(metodo: string, caminho: string, op: Opcoes = {}): Promise<T> {
+  return ler<T>(await comRenovacao(metodo, caminho, op));
+}
+
+/** Download de texto (ex.: CSV de exportação), com o mesmo Bearer, renovação e erros. */
+export async function requisitarTexto(metodo: string, caminho: string, op: Opcoes = {}): Promise<string> {
+  const r = await comRenovacao(metodo, caminho, op);
+  return r.ok ? r.text() : ler<string>(r);
+}
+
+async function comRenovacao(metodo: string, caminho: string, op: Opcoes): Promise<Response> {
   const r = await enviar(metodo, caminho, op);
   if (r.status === 401 && op.auth !== false && sessao) {
     if (await sessao.renovar()) {
       const de_novo = await enviar(metodo, caminho, op);
-      if (de_novo.status !== 401) return ler<T>(de_novo);
+      if (de_novo.status !== 401) return de_novo;
     }
     sessao.encerrada();
     throw new ErroApi(401, "Sua sessão terminou. Entre de novo.");
   }
-  return ler<T>(r);
+  return r;
 }
 
 async function enviar(metodo: string, caminho: string, op: Opcoes): Promise<Response> {

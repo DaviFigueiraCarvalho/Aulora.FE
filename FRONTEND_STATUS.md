@@ -44,3 +44,14 @@ Validações: `typecheck`, `lint`, 52 testes, `expo export` web e android (bundl
 | Validação de logo (sem SVG) | Função + teste; sem tela/endpoint | — |
 Dependências novas: `expo-crypto` (bytes aleatórios para a chave do cofre), `expo-screen-capture` (bloqueio de captura), `qrcode-generator` (QR local, sem rede; ~20 KB, sem dependências). Veja `FRONTEND_SECURITY_CHECKLIST.md`.
 Validações: typecheck, lint, 67 testes, export web (com `_headers`) e bundle Android. Nativo NÃO executado.
+
+## Fase 4 — Secretaria: alunos, matrículas, turmas e calendário
+| Item | Estado | Verificado |
+|---|---|---|
+| Alunos: lista paginada (busca, situação), ficha, criar/editar com validação UX (CPF, data), exportar; CPF mascarado na lista, inteiro só na ficha sob demanda (botão, só quem gere) | Feito | typecheck, lint, testes das regras; telas NÃO vistas (sem API com banco) |
+| Matrículas: nova matrícula, por turma (remanejar, cancelar), aviso de vaga esgotada/débito e liberação com motivo (só Direção/TI; Secretaria é orientada) | Feito | Testes de 409/permissão (regras); fluxo contra servidor NÃO |
+| Turmas: lista por ano (tabela no web, cartões no celular), nova com pré-visualização do nome, lote, copiar do ano anterior, editar, arquivar/reativar, remanejamento com explicação sobre notas e faltas, exportar; Coordenação só consulta | Feito | idem |
+| Disciplinas/professores/carga horária da turma | Chamada real isolada em `src/api/pendente` (contrato pendente) | NÃO (rota inexistente) |
+| Calendário: esquemas por ano e série/segmento, períodos com datas e peso, regra e mínimos, efeito em uma frase antes de salvar, aviso de documentos emitidos | Feito (criar, ver, editar regra, incluir/editar período) | testes de validação de períodos e do resumo |
+Validações: typecheck, lint, 76 testes, `expo export` web e android (bundle). Nativo e inspeção visual NÃO executados. `critique/polish/adapt/harden` aplicados por revisão de código (estados vazio/erro/carregando em toda lista, alvos ≥ 44 px, rótulos de acessibilidade, erros por campo), sem passagem visual.
+Sem dependências novas.

@@ -54,3 +54,17 @@
 7. **Reset administrativo**: a Direção digita a senha provisória (não geramos aleatória no cliente para não somar polyfill de `crypto`); a entrega à pessoa é fora do sistema.
 8. **Teste de XSS** é por varredura de código (React Native não interpreta HTML); sem teste de renderização (sem RNTL, decisão da Fase 2).
 9. Telas novas não foram vistas no navegador/aparelho (sem API com banco); só typecheck, lint, testes e export.
+
+# Gaps e padrões aplicados (Fase 4)
+
+1. **Sem inspeção visual**: não há API com banco; as telas só passaram por typecheck, lint, testes e bundle (web e Android). Fazer uma rodada em 390 px e 1400 px quando houver servidor.
+2. **Navegação interna por estado** (lista → ficha → formulário) dentro da rota da seção; o botão voltar do Android sai da seção em vez de voltar à lista. Migrar para rotas aninhadas se incomodar.
+3. **Enturmação de disciplinas/professores/carga horária** sem endpoint: contrato pendente (ver `ENDPOINTS_PENDENTES.md`).
+4. **Lista de matrículas** não traz nome do aluno nem da turma (`MatriculaResponse` só tem ids): a tela de Matrículas é organizada por turma (`/turmas/{id}/alunos`) e a ficha do aluno resolve o nome da turma por `GET /turmas/{id}`.
+5. **Exportação**: web baixa o arquivo; no celular abre a folha de compartilhar com o texto (sem `expo-file-system`/`expo-sharing`, para não somar dependência). Trocar se o volume for grande.
+6. **Liberação de vaga/débito**: o servidor só aceita Direção/TI; a Secretaria vê a explicação e é orientada a pedir a liberação (não há fluxo de pedido no contrato).
+7. **CPF dos responsáveis** na edição: ver pendência em `ENDPOINTS_PENDENTES.md`.
+8. **Média mínima e frequência mínima** do esquema: campo vazio = padrão da escola (o servidor decide); nenhum 6 ou 75 no código.
+9. **Fechar/reabrir período** fica para a fase de fechamento. Esquemas não têm exclusão no contrato.
+10. **Cadastro de ano letivo, séries e segmentos** não tem tela nesta fase (só leitura nos seletores); `POST /anos-letivos` está no cliente, sem tela.
+11. **Testes**: regras puras (CPF, datas, nome da turma, períodos, resumo, 409/422 por campo/ação, permissão secretaria × professor). Sem testes de renderização (sem RNTL, decisão da Fase 2). Teste de segurança "sem CSV no cliente" agora ignora `salvarArquivo`, que só repassa o arquivo gerado pelo servidor.

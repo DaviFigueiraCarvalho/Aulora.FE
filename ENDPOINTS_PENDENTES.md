@@ -30,3 +30,13 @@ Nenhum contrato assumido na Fase 1 (nenhuma tela consome a API).
 - **ASSUMIDO — auditoria do reset**: `GET /api/v1/auditoria?entidade=User&acao=SenhaRedefinida` com filtro no cliente por `entidadeId`. A ação é registrada como evento de segurança (`RegistrarSegurancaAsync`); se não aparecer em `/auditoria` (e só em `/platform/auditoria/seguranca`), a Direção não verá o histórico. Pedido ao backend: filtro por `entidadeId` e inclusão dessas ações na auditoria da escola. Tela: Direção → Usuários.
 - **ASSUMIDO — upload de logo/favicon pela direção**: não há endpoint (`POST /api/v1/escola/logo`, multipart, só PNG/JPEG/WebP, reprocessado no servidor, resposta com URL). Não implementado no cliente; só `erroDeLogo` (UX).
 - **ASSUMIDO — token no link**: o e-mail deve apontar para `https://{escola}.{dominio}/redefinir-senha?token=...`.
+
+## Fase 4 — Disciplinas, professores e carga horária da turma — ASSUMIDO
+- **Feature**: enturmação de disciplinas e professores com carga horária (TUR do docx), no detalhe da turma. **Motivo**: o OpenAPI só tem `/disciplinas` (CRUD) e `/turmas`; não há vínculo turma × disciplina × professor.
+- **Contrato assumido**: `GET /api/v1/turmas/{id}/disciplinas` → `[{ disciplinaId, disciplina, professorId, professor, cargaHoraria }]`; `PUT /api/v1/turmas/{id}/disciplinas` com `{ itens: [{ disciplinaId, professorId|null, cargaHoraria|null }] }` (substitui a lista) → mesma lista. Permissão: Secretaria, Diretor, TI. Erros: 404 turma, 409 (disciplina repetida, turma arquivada), 422.
+- **Cliente**: `src/api/pendente/turmaDisciplinas.ts`. Com 404/405 a tela diz "Ainda não disponível no servidor" (sem dado falso). Lista de professores usa `GET /users?q=` (hoje só Diretor lê; assumido liberar à Secretaria ou criar `/professores`).
+- **Confirmado × assumido**: confirmado = `/disciplinas` e `/users`; assumido = rotas `/turmas/{id}/disciplinas`.
+
+## Fase 4 — Outros pontos assumidos
+- **CPF do responsável na edição**: `ResponsavelResponse` devolve só o CPF mascarado, mas `ResponsavelRequest` pede `cpf`. Reenviar a lista após adicionar um responsável apagaria o CPF dos antigos. Pedido: aceitar `cpf` vazio como "manter" ou devolver `id` do responsável com PUT parcial.
+- **Fechar/reabrir período** existe no contrato e fica para a fase de fechamento.

@@ -25,3 +25,15 @@ Não consumidos nesta fase (existem no contrato): `/auth/senha`, `/auth/2fa/*`, 
 | POST `/auth/login` com `codigoDoisFatores` | `/login` (passo do código) | `dois-fatores-requerido` abre o passo; demais erros genéricos |
 | GET `/users`, POST `/users/{id}/redefinir-senha` | Direção → Usuários | 403, 404, 422; senha limpa após erro |
 | GET `/auditoria` | Redefinições anteriores (assumido) | falha vira lista vazia |
+
+## Fase 4 — Secretaria (alunos, matrículas, turmas, calendário)
+| Endpoint | Tela | Erros tratados |
+|---|---|---|
+| GET/POST `/alunos`, GET/PUT `/alunos/{id}`, GET `/alunos/exportar` | Secretaria → Alunos (lista, ficha, formulário, exportar) | 403 (botões ocultos + mensagem), 404, 409/422 no campo (CPF, nome, data) ou na ação |
+| GET `/anos-letivos`, GET `/series`, GET `/segmentos` | Seletores (SmartSelect) | erro com retry |
+| GET/POST `/turmas`, GET/PUT `/turmas/{id}`, POST `/turmas/lote`, `/turmas/copiar`, `/turmas/{id}/arquivar`, `/reativar`, GET `/turmas/exportar` | Secretaria e Coordenação → Turmas | 409 (rótulo duplicado) no campo; 403; 404 |
+| GET `/turmas/{id}/alunos` | Turma e Matrículas | erro com retry |
+| GET `/matriculas?alunoId=`, POST `/matriculas`, POST `/matriculas/{id}/remanejar`, `/cancelar` | Ficha do aluno, Matrículas, Turma | 409 `turma-lotada` e `aluno-com-debito` (painel de liberação com motivo; só Direção/TI libera), 409 já matriculado, 403 |
+| GET/POST `/esquemas-periodos`, GET/PUT `/esquemas-periodos/{id}`, POST/PUT `.../periodos` | Secretaria → Calendário | 409/422 no campo ou na ação |
+Não consumidos nesta fase: `fechar`/`reabrir` período (fechamento, coordenação), `/matriculas` lista geral, `/sync/*` (fase 7), `/alunos/{id}/desempenho`.
+Contrato pendente (chamada real isolada): `GET/PUT /turmas/{id}/disciplinas`, ver `ENDPOINTS_PENDENTES.md`.
