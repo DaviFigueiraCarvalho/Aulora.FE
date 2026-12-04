@@ -7,3 +7,6 @@ expo-env.d.ts
 .env.local
 *.log
 .metro-health-check*
+
+test-results/
+playwright-report/

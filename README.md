@@ -15,6 +15,7 @@ cp .env.example .env # ajuste os valores
 | `npm run web` | só web |
 | `npm run typecheck` / `lint` / `test` | TypeScript estrito, ESLint, Vitest |
 | `npm run build:web` | exporta o web para `dist/` |
+| `npm run test:e2e` | Playwright (web, 1280 px e 390 px) contra `dist/`; rode `npm run build:web` antes. API simulada, usa o Chrome instalado |
 | `npm run gen:api` | gera `src/api/schema.d.ts` a partir de `api.json` |
 
 ## Variáveis (`.env`)

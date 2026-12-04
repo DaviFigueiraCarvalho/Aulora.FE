@@ -120,3 +120,11 @@
 8. **Desativar** exige motivo (mínimo 3 caracteres) no app; o servidor decide o resto. Não há botão de excluir em lugar nenhum.
 9. **Importação**: sempre simula antes de gravar; se houver linhas com erro, a confirmação avisa que só as corretas serão gravadas.
 10. **Plano "somente leitura"** é exibido a partir de `somenteLeitura` da assinatura; o bloqueio das ações nas outras telas continua sendo do servidor (403 com mensagem).
+
+# Gaps e padrões aplicados (Fase 9)
+
+1. Nenhum endpoint real disponível: todo o e2e usa a API interceptada pelo navegador (`e2e/api.ts`, só em testes). Passar no e2e prova o cliente, não o contrato com o servidor.
+2. `critique`/`audit` visuais com captura de tela não foram feitos (sem passagem visual nesta execução automática); a auditoria foi por código, varreduras e checagens automáticas. Fica para a revisão humana no piloto.
+3. Playwright usa o Google Chrome instalado (`channel: "chrome"`); sem ele, rodar `npx playwright install chromium` e remover o canal.
+4. `@playwright/test` entrou como devDependency (e2e do prompt). Sem outras dependências novas.
+5. Fonte em px fixos no web: não acompanha a escala do navegador (herdado, ver Fase 2).

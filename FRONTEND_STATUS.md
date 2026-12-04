@@ -118,3 +118,19 @@ Dependências novas: nenhuma. Validações: typecheck, lint, 147 testes, `expo e
 | Importação CSV (simular → confirmar, erros por linha) e exportação completa (zip) | Feito | Teste de erro parcial; NÃO com arquivo real |
 | Pagamentos (filtro, lançar, registrar pagamento) atrás do módulo financeiro | Feito | NÃO vista |
 Dependências novas: `expo-document-picker`, `expo-clipboard`. Validações: typecheck, lint, 161 testes, `expo export` web e android (bundle). Nativo e inspeção visual NÃO executados (ver `GAPS.md`, Fase 8). Administração da plataforma (L4) não está aqui: é o Aulora.Admin.
+
+## Fase 9 — QA, acessibilidade, desempenho e polimento
+**Achado P0 corrigido:** no web, `href: null` nas telas ocultas do professor (`aula/[id]`, `turma/[id]`, `mapao`, `notas/[id]`) fazia `router.push` não navegar: "Fazer a chamada" não abria a chamada. Visto no e2e; corrigido em `app/professor/_layout.tsx` (`tabBarButton: () => null` + `display: none`). Em nativo NÃO verificado, mas a mesma opção estava em uso.
+
+| Item | Resultado |
+|---|---|
+| Testes e2e (Playwright, web, `npm run test:e2e`, contra `dist`, API interceptada em `e2e/api.ts`; roda em 1280 px e 390 px) | 16 passam: login (ok e senha errada), permissão negada (professor em `/direcao`), chamada (marca falta e confirma, confere o lote enviado), notas (lança e valida escala), mapão (grade, destaque em texto, edita célula), emissão de documento (secretaria), alvos ≥ 44 px e foco por teclado (login e chamada), desempenho |
+| Bicolor | Teste novo: os 4 pares de `marcasExemplo` (incluindo amarelo-claro/preto, de baixo contraste) em claro e escuro com AA de texto, texto sobre principal/destaque e componentes; o par ruim é ajustado e avisado. Tema da escola vs ambiente: coberto por testes de `resolverMarca`/`temaDaEscola`; em tela, só o par do ambiente foi visto |
+| Desempenho (Chrome, rede 9 Mbps/150 ms, 40 alunos com API de 0 ms) | Abertura até o login: ~2,7 s; lista da turma na chamada: ~0,5 s (RNF-08 ≤ 2 s). Bundle web: entrada 1,1 MB (295 KB gzip); 28 chunks, ~1,6 MB (~400 KB gzip) no total. Nada otimizado: a medição não apontou |
+| Varredura (hex fora de `theme/`, `any`, DOM/CSS, `console`, segredo, `Math.random`, token em storage, dado pessoal em URL/log) | Limpa. `localStorage` só guarda o código da escola; a URL leva só id e nome da turma |
+| Validações | `typecheck`, `lint`, 170 testes unitários, 16 e2e, `expo export` web e bundle Android: verdes. `npm audit --audit-level=high`: sem alto/crítico |
+
+**Pronto para o piloto (web):** login, chamada, notas, mapão, documentos, permissão por perfil, fila offline (lógica).
+**NÃO verificado:** iOS/Android em aparelho (leitor de tela TalkBack/VoiceOver, teclado, fonte do sistema, biometria, SQLCipher, compartilhar PDF), desktop, lojas, servidor real (todo o e2e usa a API simulada), 4G real, `critique`/`audit` visuais com captura de tela (nesta fase só inspeção de código e checagens automáticas), medição das metas de 30 s / 2 toques com professor.
+**Limitações conhecidas (não corrigidas, P2):** fonte em px fixos no web (não acompanha a escala do navegador); e2e não cobre fechamento de período, usuários, assinatura nem o fluxo offline; sem teste de renderização de componentes; `audit` do npm tem 3 avisos moderados no Expo.
+**Decisões humanas pendentes:** confirmar destaque branco `#FFFFFF`; confirmar `PRODUCT.md` (inferido); piloto em aparelho real com professor antes de confirmar a stack; formato do mapão impresso; modo de média (direta × componentes) por escola ou série.

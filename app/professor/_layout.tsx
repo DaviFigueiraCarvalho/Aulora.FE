@@ -6,6 +6,8 @@ import { useTema } from "@/theme/ThemeProvider";
 /** Celular é o canal principal: três abas, sem ícone decorativo. */
 export default function Layout() {
   const t = useTema();
+  // Telas de trabalho ficam fora da barra. NÃO usar `href: null`: no web ele impede a navegação por router.push (verificado no e2e).
+  const oculta = { tabBarButton: () => null, tabBarItemStyle: { display: "none" as const } };
   const aba = { tabBarIcon: () => null, tabBarIconStyle: { display: "none" as const } };
   return (
     <AreaAutenticada perfil="professor">
@@ -23,10 +25,10 @@ export default function Layout() {
         <Tabs.Screen name="turmas" options={{ title: "Turmas", ...aba }} />
         <Tabs.Screen name="pendentes" options={{ title: "Pendentes", ...aba }} />
         {/* Telas de trabalho: fora da barra, mas com o voltar do sistema (Android) funcionando. */}
-        <Tabs.Screen name="aula/[id]" options={{ href: null, title: "Chamada" }} />
-        <Tabs.Screen name="turma/[id]" options={{ href: null, title: "Turma" }} />
-        <Tabs.Screen name="mapao" options={{ href: null, title: "Mapão" }} />
-        <Tabs.Screen name="notas/[id]" options={{ href: null, title: "Notas" }} />
+        <Tabs.Screen name="aula/[id]" options={{ ...oculta, title: "Chamada" }} />
+        <Tabs.Screen name="turma/[id]" options={{ ...oculta, title: "Turma" }} />
+        <Tabs.Screen name="mapao" options={{ ...oculta, title: "Mapão" }} />
+        <Tabs.Screen name="notas/[id]" options={{ ...oculta, title: "Notas" }} />
       </Tabs>
     </AreaAutenticada>
   );

@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "build:web": "expo export --platform web",
     "gen:api": "openapi-typescript api.json -o src/api/schema.d.ts",
     "audit": "npm audit --audit-level=high"
@@ -43,6 +44,7 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/react": "^19.3.3",
     "babel-preset-expo": "^58.0.27",
     "eslint": "^9.39.5",
