@@ -9,6 +9,11 @@ export interface TemaEscola {
   /** Par de cores da escola; par inválido é ignorado (cai no do ambiente). */
   marca?: Marca;
 }
+/** Logo: o da escola (API) vence; senão o do ambiente (EXPO_PUBLIC_LOGO_URL). Só https. */
+export function logoDaEscola(escola: { logoUrl?: string | null } | null | undefined, ambiente = process.env.EXPO_PUBLIC_LOGO_URL): string | null {
+  return [escola?.logoUrl, ambiente].find((u): u is string => !!u && u.startsWith("https://")) ?? null;
+}
+
 export type Preferencia = "sistema" | "claro" | "escuro";
 
 export function resolverMarca(escola: TemaEscola | null, ambiente: Marca, avisar: (m: string) => void = () => {}): Marca {

@@ -6,6 +6,7 @@ import { useEscola } from "@/escola/EscolaProvider";
 import { banco } from "@/offline/banco";
 import { useOnline } from "@/offline/useOnline";
 import { useSync } from "@/offline/useSync";
+import { logoDaEscola } from "@/theme/escola";
 import { espaco } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
 import { BannerOffline, Icone, Texto, type NomeIcone } from "@/ui";
@@ -23,7 +24,7 @@ export function Cabecalho({ aoMenu }: { aoMenu?: () => void }) {
   const ins = useSafeAreaInsets();
   const [conta, setConta] = useState(false);
   const [saindo, setSaindo] = useState(false);
-  const logo = tema?.logoUrl?.startsWith("https://") ? tema.logoUrl : null;
+  const logo = logoDaEscola(tema);
   return (
     <View>
       <View style={{ backgroundColor: t.principal, paddingTop: ins.top, paddingLeft: ins.left + espaco.md, paddingRight: ins.right + espaco.md, flexDirection: "row", alignItems: "center", gap: espaco.sm, minHeight: 56 + ins.top }}>
