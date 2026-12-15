@@ -15,6 +15,9 @@ ARG EXPO_PUBLIC_NOTA_CASAS=1
 RUN npx expo export --platform web
 
 FROM nginx:alpine
+# CSP: por padrão a origem da API é a mesma do build; API_ORIGIN no ambiente (runtime) sobrescreve.
+ARG EXPO_PUBLIC_API_URL
+ENV API_ORIGIN=$EXPO_PUBLIC_API_URL
 COPY --from=build /app/dist /usr/share/nginx/html
 # A imagem oficial aplica envsubst nos *.template (só nas variáveis definidas no ambiente).
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
