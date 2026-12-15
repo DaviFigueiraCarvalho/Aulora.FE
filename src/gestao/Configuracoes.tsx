@@ -36,7 +36,7 @@ function Item({ c, valor, erro, onChange }: { c: Configuracao; valor: string; er
   const tipo = tipoDoCampo(c);
   const padrao = paraTexto(c.padrao);
   const ajuda = [c.ajuda, c.origem ? `Valor ${ORIGEM[c.origem] ?? c.origem}.` : null].filter(Boolean).join(" ");
-  const restaurar = c.editavel && valor !== padrao ? <Botao rotulo="Restaurar o padrão" variante="fantasma" descricao={`Restaurar o padrão de ${c.rotulo}`} onPress={() => onChange(padrao)} /> : null;
+  const restaurar = c.editavel && valor !== padrao ? <Botao rotulo="Restaurar o padrão" icone="undo" variante="fantasma" descricao={`Restaurar o padrão de ${c.rotulo}`} onPress={() => onChange(padrao)} /> : null;
   if (!c.editavel) return <View style={{ gap: 2 }}><Texto>{c.rotulo}: <Texto variante="corpoForte">{tipo === "sim_nao" ? (valor === "true" ? "Ligado" : "Desligado") : valor || "—"}</Texto></Texto><Texto variante="legenda" cor="textoSuave">Só a plataforma altera este valor.</Texto></View>;
   return (
     <View style={{ gap: espaco.xs }}>
@@ -96,7 +96,7 @@ function Editor({ inicial }: { inicial: Configuracao[] }) {
               <Campo rotulo="Motivo da alteração" ajuda="Opcional. Fica na auditoria." value={motivo} onChangeText={setMotivo} editable={!enviando} />
               <Linha>
                 <Botao rotulo={alterados.length ? `Salvar ${alterados.length} ${alterados.length === 1 ? "alteração" : "alterações"}` : "Salvar"} carregando={enviando} desabilitado={alterados.length === 0} onPress={() => void salvar()} />
-                <Botao rotulo="Descartar" variante="fantasma" desabilitado={alterados.length === 0 || enviando} onPress={() => carregar(lista)} />
+                <Botao rotulo="Descartar" icone="close" variante="fantasma" desabilitado={alterados.length === 0 || enviando} onPress={() => carregar(lista)} />
               </Linha>
             </View>
           </Superficie>

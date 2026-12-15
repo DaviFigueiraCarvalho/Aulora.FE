@@ -8,7 +8,7 @@ import { useOnline } from "@/offline/useOnline";
 import { useSync } from "@/offline/useSync";
 import { espaco } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
-import { BannerOffline, Texto } from "@/ui";
+import { BannerOffline, Icone, Texto, type NomeIcone } from "@/ui";
 import { alvoMinimo, anelFoco, type EstadoPressable } from "@/ui/estado";
 import { IndicadorSync } from "./IndicadorSync";
 import { MenuConta } from "./MenuConta";
@@ -22,24 +22,27 @@ export function Cabecalho({ aoMenu }: { aoMenu?: () => void }) {
   const sync = useSync();
   const ins = useSafeAreaInsets();
   const [conta, setConta] = useState(false);
+  const [saindo, setSaindo] = useState(false);
   const logo = tema?.logoUrl?.startsWith("https://") ? tema.logoUrl : null;
   return (
     <View>
       <View style={{ backgroundColor: t.principal, paddingTop: ins.top, paddingLeft: ins.left + espaco.md, paddingRight: ins.right + espaco.md, flexDirection: "row", alignItems: "center", gap: espaco.sm, minHeight: 56 + ins.top }}>
-        {aoMenu ? <Botaozinho rotulo="Menu" onPress={aoMenu} /> : null}
+        {aoMenu ? <Botaozinho rotulo="Menu" icone="menu" onPress={aoMenu} /> : null}
         {logo ? <Image source={{ uri: logo }} accessibilityIgnoresInvertColors accessibilityLabel={`Logo de ${tema?.nome ?? "escola"}`} style={{ width: 28, height: 28 }} resizeMode="contain" /> : null}
         <Texto variante="corpoForte" cor="sobrePrincipal" numberOfLines={1}>{u.escolaNome ?? tema?.nome ?? "Aulora"}</Texto>
         <View style={{ flex: 1 }} />
         <IndicadorSync />
         <Botaozinho rotulo={u.nome ?? u.username ?? "Conta"} onPress={() => setConta(true)} descricao="Abrir menu da conta" />
+        <Botaozinho rotulo="Sair" icone="logout" onPress={() => setSaindo(true)} descricao="Sair da conta" />
       </View>
       <BannerOffline offline={!online} pendentes={sync.resumo.total} guardaNoAparelho={sync.ativo && banco.persistente} />
       <MenuConta aberto={conta} onFechar={() => setConta(false)} />
+      <MenuConta aberto={saindo} sairDireto onFechar={() => setSaindo(false)} />
     </View>
   );
 }
 
-function Botaozinho({ rotulo, onPress, descricao }: { rotulo: string; onPress: () => void; descricao?: string }) {
+function Botaozinho({ rotulo, onPress, descricao, icone }: { rotulo: string; onPress: () => void; descricao?: string; icone?: NomeIcone }) {
   const t = useTema();
   return (
     <Pressable
@@ -48,7 +51,7 @@ function Botaozinho({ rotulo, onPress, descricao }: { rotulo: string; onPress: (
       accessibilityLabel={descricao ?? rotulo}
       style={(s: EstadoPressable) => [alvoMinimo, { justifyContent: "center", paddingHorizontal: espaco.sm, maxWidth: 220, opacity: s.pressed ? 0.7 : 1 }, s.focused && { ...anelFoco(t), outlineColor: t.sobrePrincipal }]}
     >
-      <Texto variante="rotulo" cor="sobrePrincipal" numberOfLines={1}>{rotulo}</Texto>
+      {icone ? <Icone name={icone} size={26} color={t.sobrePrincipal} /> : <Texto variante="rotulo" cor="sobrePrincipal" numberOfLines={1}>{rotulo}</Texto>}
     </Pressable>
   );
 }

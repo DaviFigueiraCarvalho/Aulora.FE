@@ -5,6 +5,7 @@ import { listarAvaliacoes, resumoDeAulas } from "@/api/professor";
 import { listarDisciplinas } from "@/api/pendente/turmaDisciplinas";
 import { listarEsquemas, listarTurmas, obterTurma } from "@/api/secretaria";
 import { Escolha, Estado, Lista, SeletorAno, useAnoLetivo, useCarga, type Opcao } from "@/secretaria/comum";
+import { NOME_MEDIA_DIRETA } from "@/mapao/regras";
 import { espaco, raio } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
 import { Botao, EstadoVazio, Superficie, Tela, Texto } from "@/ui";
@@ -39,11 +40,11 @@ const buscaDisciplinas = async (page: number, q: string) =>
   ((await listarDisciplinas(q, page)).items ?? []).map((d) => ({ id: d.id!, name: d.nome ?? "" }));
 
 /** Detalhe da turma: disciplina + período → avaliações definidas pela escola → notas. */
-export function TurmaDetalhe({ id }: { id: number }) {
+export function TurmaDetalhe({ id, disciplinaInicial = null }: { id: number; disciplinaInicial?: Opcao }) {
   const t = useTema();
   const r = useRouter();
   const hoje = isoLocal(new Date());
-  const [disc, setDisc] = useState<Opcao>(null);
+  const [disc, setDisc] = useState<Opcao>(disciplinaInicial);
   const [periodoEscolhido, setPeriodoEscolhido] = useState<Opcao>(null);
   const base = useCarga(async (s) => {
     const turma = await obterTurma(id, s);
@@ -61,10 +62,11 @@ export function TurmaDetalhe({ id }: { id: number }) {
     return { avs: avs.items ?? [], resumo };
   }, [chave?.turmaId, chave?.disciplinaId, chave?.periodoId]);
 
+  const avs = (lista.dados?.avs ?? []).filter((a) => a.nome !== NOME_MEDIA_DIRETA);
   return (
     <Tela>
       <Texto variante="titulo">{base.dados?.turma.nomeExibido ?? "Turma"}</Texto>
-      <View style={{ flexDirection: "row" }}><Botao rotulo="Abrir o mapão" variante="secundario" onPress={() => r.push(`/professor/mapao?turmaId=${id}` as Href)} /></View>
+      <View style={{ flexDirection: "row" }}><Botao rotulo="Média do período e mapão" variante="secundario" onPress={() => r.push(`/professor/mapao?turmaId=${id}` as Href)} /></View>
       <AvisoSemRede />
       <Estado erro={base.erro} carregando={base.dados === null && !base.erro} onTentar={base.recarregar} rotulo="Carregando a turma" />
       {base.dados && !esquema ? <Superficie><EstadoVazio titulo="Esta turma ainda não tem períodos" descricao="A secretaria define os períodos (bimestres, trimestres) no calendário." /></Superficie> : null}
@@ -82,14 +84,22 @@ export function TurmaDetalhe({ id }: { id: number }) {
           {lista.dados ? (
             <>
               <Texto cor="textoSuave">Aulas dadas: {lista.dados.resumo.dadas ?? 0}{lista.dados.resumo.previstas ? ` de ${lista.dados.resumo.previstas} previstas` : ""}</Texto>
-              {lista.dados.avs.length === 0 ? (
-                <Superficie><EstadoVazio titulo="Nenhuma avaliação neste período" descricao="A escola define as avaliações de cada período (Av1, Trabalho...). Fale com a coordenação se faltar alguma." /></Superficie>
+              <Superficie semPadding>
+                <Pressable accessibilityRole="button" accessibilityLabel="Lançar só a média do período"
+                  onPress={() => r.push(`/professor/notas/0?turmaId=${id}&disciplinaId=${chave!.disciplinaId}&periodoId=${chave!.periodoId}&esquemaId=${esquema.id}` as Href)}
+                  style={(s: EstadoPressable) => [{ flexDirection: "row", alignItems: "center", gap: espaco.md, minHeight: 56, paddingHorizontal: espaco.lg, borderRadius: raio.md }, s.focused && anelFoco(t)]}>
+                  <View style={{ flex: 1 }}><Texto variante="corpoForte">Média do período</Texto><Texto variante="legenda" cor="textoSuave">Só a média de cada aluno, sem notas individuais</Texto></View>
+                  <Texto variante="rotulo" cor="principalTexto">Lançar média</Texto>
+                </Pressable>
+              </Superficie>
+              {avs.length === 0 ? (
+                <Texto cor="textoSuave">Nenhuma avaliação neste período. A escola define as avaliações (Av1, Trabalho...); fale com a coordenação se faltar alguma.</Texto>
               ) : (
                 <Superficie semPadding>
-                  {lista.dados.avs.map((a, i) => (
+                  {avs.map((a, i) => (
                     <Pressable key={a.id} accessibilityRole="button" accessibilityLabel={`Lançar notas de ${a.nome}`}
                       onPress={() => r.push(`/professor/notas/${a.id}?turmaId=${id}&disciplinaId=${chave!.disciplinaId}&periodoId=${chave!.periodoId}&esquemaId=${esquema.id}` as Href)}
-                      style={(s: EstadoPressable) => [{ flexDirection: "row", alignItems: "center", gap: espaco.md, minHeight: 56, paddingHorizontal: espaco.lg, borderTopWidth: i ? 1 : 0, borderColor: t.borda, borderRadius: raio.md }, s.hovered && { backgroundColor: t.superficieAlt }, s.focused && anelFoco(t)]}>
+                      style={(s: EstadoPressable) => [{ flexDirection: "row", alignItems: "center", gap: espaco.md, minHeight: 56, paddingHorizontal: espaco.lg, borderTopWidth: i ? 1 : 0, borderColor: t.borda, borderRadius: raio.md }, s.focused && anelFoco(t)]}>
                       <View style={{ flex: 1 }}><Texto variante="corpoForte">{a.nome}</Texto>{a.recuperacao ? <Texto variante="legenda" cor="textoSuave">Recuperação</Texto> : null}</View>
                       <Texto variante="rotulo" cor="principalTexto">Lançar notas</Texto>
                     </Pressable>

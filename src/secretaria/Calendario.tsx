@@ -29,7 +29,7 @@ function ListaEsquemas({ anos, abrir, novo }: { anos: ReturnType<typeof useAnoLe
   const itens = dados?.items ?? [];
   return (
     <Tela larga>
-      <Linha><View style={{ flexGrow: 1 }}><Texto variante="titulo">Calendário</Texto><Texto cor="textoSuave">Períodos de cada ano e a regra de média por série ou segmento.</Texto></View>{gere && anoId ? <Botao rotulo="Novo esquema" onPress={novo} /> : null}</Linha>
+      <Linha><View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 240 }}><Texto variante="titulo">Calendário</Texto><Texto cor="textoSuave">Períodos de cada ano e a regra de média por série ou segmento.</Texto></View>{gere && anoId ? <Botao rotulo="Novo esquema" icone="add" onPress={novo} /> : null}</Linha>
       <Estado erro={anos.erro} carregando={anos.carregando} onTentar={anos.recarregar} rotulo="Carregando anos letivos" />
       {!anos.carregando && !anos.erro && !anos.ano ? <Superficie><EstadoVazio titulo="Nenhum ano letivo cadastrado" descricao="Cadastre o ano letivo antes de definir os períodos." /></Superficie> : null}
       {anos.ano ? <Linha><SeletorAno ano={anos.ano} anos={anos.anos} onChange={anos.escolher} /></Linha> : null}
@@ -44,7 +44,7 @@ function ListaEsquemas({ anos, abrir, novo }: { anos: ReturnType<typeof useAnoLe
             { titulo: "Períodos", celula: (e) => <Texto>{e.periodos?.length ?? 0}</Texto> },
             { titulo: "Regra", flex: 2, celula: (e) => <Texto>{ROTULO_REGRA[e.regra!]}</Texto> },
           ]}
-          cartao={(e) => (<><Texto variante="corpoForte">{e.nome}</Texto><Texto cor="textoSuave">{escopoDe(e)} · {e.periodos?.length ?? 0} períodos · {ROTULO_REGRA[e.regra!]}</Texto></>)} />
+          cartao={(e) => (<><Texto variante="corpoForte">{e.nome}</Texto><Texto cor="textoSuave">{escopoDe(e)} · {e.periodos?.length ?? 0} {(e.periodos?.length ?? 0) === 1 ? "período" : "períodos"} · {ROTULO_REGRA[e.regra!]}</Texto></>)} />
       )) : null}
     </Tela>
   );
@@ -106,7 +106,7 @@ function NovoEsquema({ anoId, ano, voltar, salvo }: { anoId: number; ano: number
   const mudar = (i: number, p: Partial<LinhaPer>) => setPers((l) => l.map((x, j) => (j === i ? { ...x, ...p } : x)));
   return (
     <Tela>
-      <Linha><Botao rotulo="Voltar" variante="fantasma" onPress={voltar} /></Linha>
+      <Linha><Botao rotulo="Voltar" icone="arrow-back" variante="fantasma" onPress={voltar} /></Linha>
       <Texto variante="titulo">Novo esquema — {ano}</Texto>
       {geral ? <EstadoErro titulo="Não foi possível salvar" mensagem={geral} /> : null}
       <Superficie><View style={{ gap: espaco.lg }}>
@@ -132,10 +132,10 @@ function NovoEsquema({ anoId, ano, voltar, salvo }: { anoId: number; ano: number
         {pers.map((l, i) => (
           <View key={i} style={{ gap: espaco.sm }}>
             <CamposPeriodo l={l} onChange={(p) => mudar(i, p)} erro={erros.periodos ? errosPer[i] : undefined} desabilitado={enviando} />
-            {pers.length > 1 ? <Botao rotulo="Remover período" variante="fantasma" descricao={`Remover período ${i + 1}`} onPress={() => setPers((x) => x.filter((_, j) => j !== i))} /> : null}
+            {pers.length > 1 ? <Botao rotulo="Remover período" icone="delete-outline" variante="fantasma" descricao={`Remover período ${i + 1}`} onPress={() => setPers((x) => x.filter((_, j) => j !== i))} /> : null}
           </View>
         ))}
-        <Botao rotulo="Adicionar período" variante="secundario" onPress={() => setPers((x) => [...x, { nome: "", inicio: "", fim: "", peso: "1" }])} />
+        <Botao rotulo="Adicionar período" icone="add" variante="secundario" onPress={() => setPers((x) => [...x, { nome: "", inicio: "", fim: "", peso: "1" }])} />
       </View></Superficie>
       <Superficie tom="suave"><View style={{ gap: espaco.xs }}><Texto variante="rotulo">O que vai valer</Texto><Texto>{efeito}</Texto><Texto variante="legenda" cor="textoSuave">{AVISO_EMITIDOS}</Texto></View></Superficie>
       <Linha><Botao rotulo="Criar esquema" carregando={enviando} onPress={() => void enviar()} /><Botao rotulo="Cancelar" variante="fantasma" desabilitado={enviando} onPress={voltar} /></Linha>
@@ -151,19 +151,19 @@ function DetalheEsquema({ id, voltar }: { id: number; voltar: () => void }) {
   const periodos = e?.periodos ?? [];
   return (
     <Tela larga>
-      <Linha><Botao rotulo="Voltar para o calendário" variante="fantasma" onPress={voltar} /></Linha>
+      <Linha><Botao rotulo="Voltar para o calendário" icone="arrow-back" variante="fantasma" onPress={voltar} /></Linha>
       <Estado erro={erro} carregando={e === null} onTentar={recarregar} rotulo="Carregando esquema" />
       {e && !erro ? (
         <>
           <Linha>
             <View style={{ flexGrow: 1 }}><Texto variante="titulo">{e.nome}</Texto><Texto cor="textoSuave">Vale para: {escopoDe(e).toLowerCase()}</Texto></View>
-            {gere ? <Botao rotulo="Editar regra" variante="secundario" onPress={() => setRegra(true)} /> : null}
+            {gere ? <Botao rotulo="Editar regra" icone="edit" variante="secundario" onPress={() => setRegra(true)} /> : null}
           </Linha>
           <Superficie><Linha>
             <Dado rotulo="Regra de média" valor={ROTULO_REGRA[e.regra!]} /><Dado rotulo="Recuperação" valor={ROTULO_RECUPERACAO[e.recuperacao!]} />
             <Dado rotulo="Média mínima" valor={num(e.notaMinima)} /><Dado rotulo="Frequência mínima" valor={`${num(e.frequenciaMinima)}%`} />
           </Linha></Superficie>
-          <Linha><View style={{ flexGrow: 1 }}><Texto variante="subtitulo">Períodos</Texto></View>{gere ? <Botao rotulo="Adicionar período" variante="secundario" onPress={() => setPer({})} /> : null}</Linha>
+          <Linha><View style={{ flexGrow: 1 }}><Texto variante="subtitulo">Períodos</Texto></View>{gere ? <Botao rotulo="Adicionar período" icone="add" variante="secundario" onPress={() => setPer({})} /> : null}</Linha>
           {periodos.length === 0 ? <Superficie><EstadoVazio titulo="Nenhum período" descricao="Inclua os períodos para poder lançar notas." /></Superficie> : (
             <Lista<Periodo> linhas={periodos} chave={(p) => p.id!} rotuloLinha={(p) => p.nome ?? ""}
               colunas={[
@@ -172,9 +172,9 @@ function DetalheEsquema({ id, voltar }: { id: number; voltar: () => void }) {
                 { titulo: "Fim", celula: (p) => <Texto>{isoParaBr(p.fim)}</Texto> },
                 { titulo: "Peso", celula: (p) => <Texto>{num(p.peso)}</Texto> },
                 { titulo: "Situação", celula: (p) => <Texto>{p.situacao === "Fechado" ? "Fechado" : "Aberto"}</Texto> },
-                { titulo: "", alinharDireita: true, celula: (p) => (gere && p.situacao !== "Fechado" ? <Botao rotulo="Editar" variante="secundario" descricao={`Editar ${p.nome}`} onPress={() => setPer({ p })} /> : null) },
+                { titulo: "", alinharDireita: true, celula: (p) => (gere && p.situacao !== "Fechado" ? <Botao rotulo="Editar" icone="edit" variante="secundario" descricao={`Editar ${p.nome}`} onPress={() => setPer({ p })} /> : null) },
               ]}
-              cartao={(p) => (<><Texto variante="corpoForte">{p.nome}</Texto><Texto cor="textoSuave">{isoParaBr(p.inicio)} a {isoParaBr(p.fim)} · peso {num(p.peso)} · {p.situacao === "Fechado" ? "fechado" : "aberto"}</Texto>{gere && p.situacao !== "Fechado" ? <Botao rotulo="Editar" variante="secundario" descricao={`Editar ${p.nome}`} onPress={() => setPer({ p })} /> : null}</>)} />
+              cartao={(p) => (<><Texto variante="corpoForte">{p.nome}</Texto><Texto cor="textoSuave">{isoParaBr(p.inicio)} a {isoParaBr(p.fim)} · peso {num(p.peso)} · {p.situacao === "Fechado" ? "fechado" : "aberto"}</Texto>{gere && p.situacao !== "Fechado" ? <Botao rotulo="Editar" icone="edit" variante="secundario" descricao={`Editar ${p.nome}`} onPress={() => setPer({ p })} /> : null}</>)} />
           )}
           {regra ? <RegraDialog e={e} onFechar={() => setRegra(false)} onFeito={() => { setRegra(false); recarregar(); }} /> : null}
           {per ? <PeriodoDialog e={e} p={per.p} onFechar={() => setPer(null)} onFeito={() => { setPer(null); recarregar(); }} /> : null}

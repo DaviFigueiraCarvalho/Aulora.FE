@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from "react";
 import { TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import { ErroApi, mensagemDeErro } from "@/api/client";
-import { CLIENTE_WEB, nomeDoDispositivo } from "@/auth/plataforma";
+import { nomeDoDispositivo } from "@/auth/plataforma";
 import { gestor, useSessao } from "@/auth/sessao";
 import { useEscola } from "@/escola/EscolaProvider";
 import { recursoAtivo } from "@/seguranca/regras";
@@ -55,7 +55,7 @@ export default function Login() {
       ) : (
         <Texto variante="legenda" cor="textoSuave">Esqueceu a senha? Procure a direção da escola para criar uma nova. Se você é da direção, fale com o suporte do Aulora.</Texto>
       )}
-      {!CLIENTE_WEB && codigo ? <Botao rotulo="Trocar de escola" variante="fantasma" onPress={() => void esquecer()} /> : null}
+      {codigo ? <Botao rotulo="Trocar de escola" variante="fantasma" onPress={() => void esquecer()} /> : null}
     </Entrada>
   );
 }

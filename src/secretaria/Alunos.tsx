@@ -4,7 +4,8 @@ import { atualizarAluno, criarAluno, exportarAlunos, listarAlunos, listarMatricu
 import { useUsuario } from "@/auth/sessao";
 import { useTelaSensivel } from "@/seguranca/tela";
 import { espaco } from "@/theme/tokens";
-import { Botao, Campo, EstadoVazio, Superficie, Tela, Texto, useToast } from "@/ui";
+import { Botao, Campo, EstadoVazio, Icone, Superficie, Tela, Texto, useToast } from "@/ui";
+import { useTema } from "@/theme/ThemeProvider";
 import { Dado, Escolha, Estado, Linha, Lista, Paginador, buscaLista, useAnoLetivo, useCarga, useDebounce, useExportar } from "./comum";
 import { NovaMatricula } from "./Matriculas";
 import { SITUACOES, cpfConfere, dataBrParaIso, distribuirErro, isoParaBr, mascaraCpf, mascaraData, podeGerirSecretaria, soDigitos } from "./regras";
@@ -39,8 +40,8 @@ function ListaAlunos({ abrir, novo }: { abrir: (id: number) => void; novo: () =>
     <Tela larga>
       <Linha>
         <View style={{ flexGrow: 1 }}><Texto variante="titulo">Alunos</Texto></View>
-        <Botao rotulo="Exportar CSV" variante="secundario" carregando={ocupado} onPress={() => void exportar("alunos", exportarAlunos)} />
-        {gere ? <Botao rotulo="Novo aluno" onPress={novo} /> : null}
+        <Botao rotulo="Exportar CSV" icone="file-download" variante="fantasma" carregando={ocupado} onPress={() => void exportar("alunos", exportarAlunos)} />
+        {gere ? <Botao rotulo="Novo aluno" icone="person-add" onPress={novo} /> : null}
       </Linha>
       <Linha>
         <View style={{ flexGrow: 2, flexBasis: 260 }}><Campo rotulo="Buscar por nome" value={q} onChangeText={(v) => { setQ(v); setPagina(1); }} /></View>
@@ -56,13 +57,27 @@ function ListaAlunos({ abrir, novo }: { abrir: (id: number) => void; novo: () =>
               { titulo: "Nome", flex: 3, celula: (a) => <Texto variante="corpoForte" numberOfLines={1}>{a.nome}</Texto> },
               { titulo: "Nascimento", celula: (a) => <Texto>{isoParaBr(a.dataNascimento)}</Texto> },
               { titulo: "CPF", celula: (a) => <Texto cor="textoSuave">{a.cpfMascarado || "—"}</Texto> },
-              { titulo: "Situação", celula: (a) => <Texto>{a.situacao}</Texto> },
+              { titulo: "Situação", celula: (a) => <Texto cor={a.situacao === "Ativo" ? "texto" : "aviso"}>{a.situacao}</Texto> },
             ]}
-            cartao={(a) => (<><Texto variante="corpoForte">{a.nome}</Texto><Texto cor="textoSuave">{a.situacao} · {isoParaBr(a.dataNascimento)}{a.cpfMascarado ? ` · ${a.cpfMascarado}` : ""}</Texto></>)} />
+            cartao={(a) => <CartaoAluno a={a} />} />
           <Paginador pagina={pagina} tamanho={dados.pageSize ?? 25} total={dados.total ?? itens.length} onMudar={setPagina} />
         </>
       )) : null}
     </Tela>
+  );
+}
+
+function CartaoAluno({ a }: { a: AlunoResumo }) {
+  const t = useTema();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.md }}>
+      <View style={{ flex: 1 }}>
+        <Texto variante="corpoForte" numberOfLines={2}>{a.nome}</Texto>
+        <Texto cor="textoSuave">{[isoParaBr(a.dataNascimento), a.cpfMascarado].filter(Boolean).join(" · ")}</Texto>
+        {a.situacao !== "Ativo" ? <Texto variante="rotulo" cor="aviso">{a.situacao}</Texto> : null}
+      </View>
+      <Icone name="chevron-right" color={t.textoSuave} />
+    </View>
   );
 }
 
@@ -74,7 +89,7 @@ function Ficha({ id, voltar, editar }: { id: number; voltar: () => void; editar:
   const { dados: a, erro, recarregar } = useCarga((s) => obterAluno(id, s), [id]);
   return (
     <Tela>
-      <Linha><Botao rotulo="Voltar para a lista" variante="fantasma" onPress={voltar} /></Linha>
+      <Linha><Botao rotulo="Voltar para a lista" icone="arrow-back" variante="fantasma" onPress={voltar} /></Linha>
       <Estado erro={erro} carregando={a === null} onTentar={recarregar} rotulo="Carregando ficha" />
       {a && !erro ? (
         <>
@@ -83,7 +98,7 @@ function Ficha({ id, voltar, editar }: { id: number; voltar: () => void; editar:
               <Texto variante="titulo">{a.nome}</Texto>
               <Texto cor="textoSuave">{a.situacao}{idade(a.dataNascimento) != null ? ` · ${idade(a.dataNascimento)} anos` : ""}</Texto>
             </View>
-            {gere ? <><Botao rotulo="Matricular" variante="secundario" onPress={() => setMatricular(true)} /><Botao rotulo="Editar ficha" onPress={editar} /></> : null}
+            {gere ? <><Botao rotulo="Matricular" icone="how-to-reg" variante="secundario" onPress={() => setMatricular(true)} /><Botao rotulo="Editar ficha" icone="edit" onPress={editar} /></> : null}
           </Linha>
           <Superficie>
             <View style={{ gap: espaco.lg }}>
@@ -93,7 +108,7 @@ function Ficha({ id, voltar, editar }: { id: number; voltar: () => void; editar:
               <Dado rotulo="Endereço" valor={a.endereco} />
               <Linha gap={espaco.sm}>
                 <Dado rotulo="CPF" valor={a.cpf ? (cpfVisivel ? mascaraCpf(a.cpf) : cpfOculto(a.cpf)) : null} />
-                {a.cpf && gere ? <Botao rotulo={cpfVisivel ? "Ocultar CPF" : "Mostrar CPF"} variante="fantasma" onPress={() => setCpfVisivel((v) => !v)} /> : null}
+                {a.cpf && gere ? <Botao rotulo={cpfVisivel ? "Ocultar CPF" : "Mostrar CPF"} icone={cpfVisivel ? "visibility-off" : "visibility"} variante="fantasma" onPress={() => setCpfVisivel((v) => !v)} /> : null}
               </Linha>
             </View>
           </Superficie>

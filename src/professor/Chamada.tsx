@@ -14,13 +14,13 @@ import { useTema } from "@/theme/ThemeProvider";
 import { Botao, Campo, EstadoErro, Superficie, Texto, useToast } from "@/ui";
 import { anelFoco, type EstadoPressable } from "@/ui/estado";
 import { AvisoSemRede, Rodape, erroDeEscrita, todasAsPaginas } from "./comum";
-import { alternarFalta, aplicarRegistros, definirMarca, horaCurta, marcaDe, marcasIniciais, registrosDaChamada, resumoDaChamada, type Marca, type Marcas } from "./regras";
+import { alternarFalta, dataExtensa, aplicarRegistros, definirMarca, horaCurta, marcaDe, marcasIniciais, registrosDaChamada, resumoDaChamada, type Marca, type Marcas } from "./regras";
 
 interface Aluno { matriculaId: number; nome: string }
 const ROTULO = { Presente: "Presente", Falta: "Falta", Atraso: "Atraso" } as const;
 
 /** Chamada: todos presentes por padrão; toca só nas faltas; confirma uma vez. */
-export function Chamada({ aulaId, turmaId, data, turmaNome }: { aulaId: number; turmaId: number; data: string; turmaNome?: string }) {
+export function Chamada({ aulaId, turmaId, data, turmaNome, disciplina }: { aulaId: number; turmaId: number; data: string; turmaNome?: string; disciplina?: string }) {
   const carregar = async (s: AbortSignal) => {
     const [aulas, alunos] = await Promise.all([
       listarAulas({ de: data, ate: data, turmaId }, s),
@@ -44,10 +44,10 @@ export function Chamada({ aulaId, turmaId, data, turmaNome }: { aulaId: number; 
 
   if (erro || !dados) return <View style={{ padding: espaco.lg }}><Estado erro={erro} carregando rotulo="Carregando a lista de alunos" onTentar={recarregar} /></View>;
   if (!dados.aula) return <View style={{ padding: espaco.lg }}><EstadoErro titulo="Aula não encontrada" mensagem="Essa aula não está mais na sua lista." onTentar={recarregar} /></View>;
-  return <Lancamento aula={dados.aula} alunos={dados.alunos} presencas={dados.presencas} turmaNome={turmaNome} />;
+  return <Lancamento aula={dados.aula} alunos={dados.alunos} presencas={dados.presencas} turmaNome={turmaNome} disciplina={disciplina} />;
 }
 
-function Lancamento({ aula, alunos, presencas, turmaNome }: { aula: Aula; alunos: Aluno[]; presencas: Presenca[]; turmaNome?: string }) {
+function Lancamento({ aula, alunos, presencas, turmaNome, disciplina }: { aula: Aula; alunos: Aluno[]; presencas: Presenca[]; turmaNome?: string; disciplina?: string }) {
   const t = useTema();
   const r = useRouter();
   const toast = useToast();
@@ -72,7 +72,7 @@ function Lancamento({ aula, alunos, presencas, turmaNome }: { aula: Aula; alunos
       const rota = `/professor/aula/${aula.id}?turmaId=${aula.turmaId}&data=${aula.data ?? ""}`;
       const r1 = await registrar({
         tipo: "Chamada", alvo: chaveDoAlvo.chamada(aula.id!), rota,
-        rotulo: `${feita ? "Correção da chamada" : "Chamada"} · ${turmaNome || "Turma"} · ${quando}`, detalhe: `${res.presentes} presentes · ${res.faltas} ${res.faltas === 1 ? "falta" : "faltas"}`,
+        rotulo: `${feita ? "Correção da chamada" : "Chamada"} · ${turmaNome || "Turma"} · ${quando}`, detalhe: `${res.presentes} ${res.presentes === 1 ? "presente" : "presentes"} · ${res.faltas} ${res.faltas === 1 ? "falta" : "faltas"}`,
         corpo: { aulaId: aula.id!, registros: registrosDaChamada(marcas), motivo: feita && motivo.trim() ? motivo.trim() : null },
       });
       // o servidor exige texto no conteúdo; apagar o conteúdo envia vazio
@@ -93,8 +93,8 @@ function Lancamento({ aula, alunos, presencas, turmaNome }: { aula: Aula; alunos
         extraData={[marcas, aberto]}
         ListHeaderComponent={
           <View style={{ gap: espaco.sm, paddingBottom: espaco.md }}>
-            <Texto variante="titulo">Chamada</Texto>
-            <Texto cor="textoSuave">{horaCurta(aula.horario)} · {feita ? "Chamada já feita: toque para corrigir." : "Todos começam presentes. Toque em quem faltou."}</Texto>
+            <Texto variante="titulo">{[turmaNome, disciplina].filter(Boolean).join(" · ") || "Chamada"}</Texto>
+            <Texto cor="textoSuave">{dataExtensa(aula.data)} · {horaCurta(aula.horario)} · {feita ? "Chamada já feita: toque para corrigir." : "Todos começam presentes. Toque em quem faltou."}</Texto>
             <AvisoSemRede />
           </View>
         }
@@ -117,7 +117,7 @@ function Lancamento({ aula, alunos, presencas, turmaNome }: { aula: Aula; alunos
         {erro ? <View style={{ padding: espaco.md }}><EstadoErro titulo="Não foi possível confirmar" mensagem={erro} onTentar={() => void confirmar()} /></View> : null}
         <Rodape>
           <View accessibilityLiveRegion="polite" accessibilityLabel={`${res.presentes} presentes, ${res.faltas} faltas, ${res.atrasos} atrasos`}>
-            <Texto variante="corpoForte">{res.presentes} presentes · {res.faltas} {res.faltas === 1 ? "falta" : "faltas"}</Texto>
+            <Texto variante="corpoForte">{res.presentes} {res.presentes === 1 ? "presente" : "presentes"} · {res.faltas} {res.faltas === 1 ? "falta" : "faltas"}</Texto>
             {res.atrasos ? <Texto variante="legenda" cor="textoSuave">{res.atrasos} {res.atrasos === 1 ? "atraso" : "atrasos"}</Texto> : null}
           </View>
           <Botao rotulo={feita ? "Salvar correção" : "Confirmar chamada"} onPress={() => void confirmar()} carregando={ocupado} desabilitado={(!online && !banco.persistente) || alunos.length === 0} />

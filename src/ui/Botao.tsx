@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, Text } from "react-native";
 import { espaco, raio, tipografia } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
+import { Icone, type NomeIcone } from "./Icone";
 import { alvoMinimo, anelFoco, type EstadoPressable } from "./estado";
 
 import { coresDoBotao, type VarianteBotao } from "./cores";
@@ -16,9 +17,10 @@ export interface BotaoProps {
   desabilitado?: boolean;
   /** Descrição para leitor de tela quando o rótulo visível não basta. */
   descricao?: string;
+  icone?: NomeIcone;
 }
 
-export function Botao({ rotulo, onPress, variante = "primario", carregando, desabilitado, descricao }: BotaoProps) {
+export function Botao({ rotulo, onPress, variante = "primario", carregando, desabilitado, descricao, icone }: BotaoProps) {
   const t = useTema();
   const inativo = !!desabilitado || !!carregando;
   return (
@@ -41,7 +43,7 @@ export function Botao({ rotulo, onPress, variante = "primario", carregando, desa
         const c = coresDoBotao(t, variante, { ...s, desabilitado });
         return (
           <>
-            {carregando ? <ActivityIndicator size="small" color={c.texto} /> : null}
+            {carregando ? <ActivityIndicator size="small" color={c.texto} /> : icone ? <Icone name={icone} size={20} color={c.texto} /> : null}
             <Text style={[tipografia.corpoForte, { color: c.texto }]}>{rotulo}</Text>
           </>
         );

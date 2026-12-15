@@ -7,6 +7,9 @@ import { listarSegmentos, listarSeries } from "@/api/secretaria";
 import { useUsuario } from "@/auth/sessao";
 import { Escolha, Estado, Linha, Lista, Paginador, buscaTurmas, useCarga, useDebounce, type Opcao } from "@/secretaria/comum";
 import { SENHA_MINIMA } from "@/seguranca/regras";
+
+/** Limite do formulário, para a lista de funções não crescer sem fim. */
+const MAX_FUNCOES = 10;
 import { useTelaSensivel } from "@/seguranca/tela";
 import { Redefinir } from "@/shell/Usuarios";
 import { espaco } from "@/theme/tokens";
@@ -112,7 +115,7 @@ function Formulario({ usuario, onFechar, onFeito }: { usuario: Usuario | null; o
           <FuncaoLinha key={i} l={l} criaveis={criaveis} erro={erros[`f${i}`]} onChange={(n) => setLinhas(linhas.map((x, j) => (j === i ? n : x)))} onRemover={linhas.length > 1 ? () => setLinhas(linhas.filter((_, j) => j !== i)) : undefined} />
         ))}
         {erros.funcoes ? <Texto cor="erro">{erros.funcoes}</Texto> : null}
-        <Linha><Botao rotulo="Adicionar outra função" variante="secundario" onPress={() => setLinhas([...linhas, { funcao: criaveis[0] ?? "Secretaria", prof: "Turma", alvo: null }])} /></Linha>
+        <Linha><Botao rotulo="Adicionar outra função" icone="add" variante="secundario" desabilitado={linhas.length >= MAX_FUNCOES} onPress={() => setLinhas([...linhas, { funcao: criaveis[0] ?? "Secretaria", prof: "Turma", alvo: null }])} /></Linha>
         <Texto variante="legenda" cor="textoSuave">Você só dá funções das camadas abaixo da sua. A mesma pessoa pode ter mais de uma função.</Texto>
       </View>
     </Dialogo>
@@ -167,10 +170,10 @@ export function Usuarios() {
   const acoes = (u: Usuario) => gere(u) ? (
     <Linha gap={espaco.sm}>
       {u.isActive ? (<>
-        <Botao rotulo="Editar" variante="secundario" descricao={`Editar ${u.nome}`} onPress={() => setForm({ u })} />
-        <Botao rotulo="Redefinir senha" variante="fantasma" descricao={`Redefinir senha de ${u.nome}`} onPress={() => setRedefinindo(u)} />
-        <Botao rotulo="Desativar" variante="fantasma" descricao={`Desativar ${u.nome}`} onPress={() => setDesativando(u)} />
-      </>) : <Botao rotulo="Reativar" variante="secundario" descricao={`Reativar ${u.nome}`} onPress={() => setReativando(u)} />}
+        <Botao rotulo="Editar" icone="edit" variante="secundario" descricao={`Editar ${u.nome}`} onPress={() => setForm({ u })} />
+        <Botao rotulo="Redefinir senha" icone="lock-reset" variante="fantasma" descricao={`Redefinir senha de ${u.nome}`} onPress={() => setRedefinindo(u)} />
+        <Botao rotulo="Desativar" icone="block" variante="fantasma" descricao={`Desativar ${u.nome}`} onPress={() => setDesativando(u)} />
+      </>) : <Botao rotulo="Reativar" icone="restore" variante="secundario" descricao={`Reativar ${u.nome}`} onPress={() => setReativando(u)} />}
     </Linha>
   ) : <Texto variante="legenda" cor="textoSuave">Só a camada acima gerencia</Texto>;
   const funcoesTxt = (u: Usuario) => (u.funcoes ?? []).map((f) => ROTULO_FUNCAO[f.funcao ?? ""] ?? f.funcao).join(", ");
@@ -178,10 +181,10 @@ export function Usuarios() {
 
   return (
     <Tela larga>
-      <Linha><View style={{ flexGrow: 1 }}><Texto variante="titulo">Usuários</Texto></View>{podeCriar ? <Botao rotulo="Novo usuário" onPress={() => setForm({ u: null })} /> : null}</Linha>
+      <Linha><View style={{ flexGrow: 1 }}><Texto variante="titulo">Usuários</Texto></View>{podeCriar ? <Botao rotulo="Novo usuário" icone="person-add" onPress={() => setForm({ u: null })} /> : null}</Linha>
       <Linha>
-        <Botao rotulo="Ativos" variante={aba === "ativos" ? "primario" : "secundario"} onPress={() => { setAba("ativos"); setPagina(1); }} />
-        <Botao rotulo="Desativados" variante={aba === "desativados" ? "primario" : "secundario"} onPress={() => { setAba("desativados"); setPagina(1); }} />
+        <Botao rotulo="Ativos" variante={aba === "ativos" ? "secundario" : "fantasma"} onPress={() => { setAba("ativos"); setPagina(1); }} />
+        <Botao rotulo="Desativados" variante={aba === "desativados" ? "secundario" : "fantasma"} onPress={() => { setAba("desativados"); setPagina(1); }} />
         <View style={{ flexGrow: 1, flexBasis: 240 }}><Campo rotulo="Buscar por nome ou usuário" value={q} onChangeText={(v) => { setQ(v); setPagina(1); }} autoCapitalize="none" /></View>
       </Linha>
       <Estado erro={erro} carregando={dados === null} onTentar={recarregar} rotulo="Carregando usuários" />
@@ -190,8 +193,8 @@ export function Usuarios() {
           <Lista linhas={itens} chave={(u) => u.id!} rotuloLinha={(u) => u.nome ?? ""}
             colunas={[
               { titulo: "Nome", flex: 2, celula: (u) => <><Texto variante="corpoForte">{u.nome}</Texto><Texto variante="legenda" cor="textoSuave">{u.username}</Texto></> },
-              { titulo: aba === "ativos" ? "Funções" : "Desativação", flex: 3, celula: (u) => <Texto cor="textoSuave">{situacao(u)}</Texto> },
-              { titulo: "", flex: 3, alinharDireita: true, celula: acoes },
+              { titulo: aba === "ativos" ? "Funções" : "Desativação", flex: 2, celula: (u) => <Texto cor="textoSuave">{situacao(u)}</Texto> },
+              { titulo: "", flex: 5, alinharDireita: true, celula: acoes },
             ]}
             cartao={(u) => (<><Texto variante="corpoForte">{u.nome}</Texto><Texto variante="legenda" cor="textoSuave">{u.username}</Texto><Texto cor="textoSuave">{situacao(u)}</Texto>{acoes(u)}</>)} />
           <Paginador pagina={pagina} tamanho={dados.pageSize ?? 20} total={dados.total ?? itens.length} onMudar={setPagina} />

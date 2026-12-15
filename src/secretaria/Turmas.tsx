@@ -11,7 +11,7 @@ import { Dado, Escolha, Estado, Linha, Lista, Paginador, SeletorAno, buscaSeries
 import { EnturmadosDaTurma, NovaMatricula } from "./Matriculas";
 import { distribuirErro, nomeDaTurma, podeGerirSecretaria, rotulosDoTexto } from "./regras";
 
-const lotacao = (t: Turma) => `${t.ocupadas ?? 0}/${t.vagas ?? 0}${(t.ocupadas ?? 0) >= (t.vagas ?? 0) ? " · lotada" : ""}`;
+const lotacao = (t: Turma) => `${t.ocupadas ?? 0}/${t.vagas ?? 0}${(t.vagas ?? 0) > 0 && (t.ocupadas ?? 0) >= (t.vagas ?? 0) ? " · lotada" : ""}`;
 
 /** Secretaria e Coordenação → Turmas. Coordenação só consulta (os botões de gestão somem; o servidor decide). */
 export function Turmas() {
@@ -38,11 +38,11 @@ function ListaTurmas({ abrir }: { abrir: (id: number) => void }) {
     <Tela larga>
       <Linha>
         <View style={{ flexGrow: 1 }}><Texto variante="titulo">Turmas</Texto></View>
-        {anoId ? <Botao rotulo="Exportar CSV" variante="secundario" carregando={ocupado} onPress={() => void exportar(`turmas-${anos.ano?.ano}`, () => exportarTurmas(anoId))} /> : null}
+        {anoId ? <Botao rotulo="Exportar CSV" icone="file-download" variante="fantasma" carregando={ocupado} onPress={() => void exportar(`turmas-${anos.ano?.ano}`, () => exportarTurmas(anoId))} /> : null}
         {gere ? <>
-          <Botao rotulo="Copiar do ano anterior" variante="secundario" onPress={() => setDlg("copiar")} />
-          <Botao rotulo="Criar em lote" variante="secundario" onPress={() => setDlg("lote")} />
-          <Botao rotulo="Nova turma" onPress={() => setDlg("nova")} />
+          <Botao rotulo="Copiar do ano anterior" variante="fantasma" onPress={() => setDlg("copiar")} />
+          <Botao rotulo="Criar em lote" icone="library-add" variante="secundario" onPress={() => setDlg("lote")} />
+          <Botao rotulo="Nova turma" icone="add" onPress={() => setDlg("nova")} />
         </> : null}
       </Linha>
       <Estado erro={anos.erro} carregando={anos.carregando} onTentar={anos.recarregar} rotulo="Carregando anos letivos" />
@@ -67,7 +67,7 @@ function ListaTurmas({ abrir }: { abrir: (id: number) => void }) {
                   { titulo: "Alunos / vagas", celula: (t) => <Texto>{lotacao(t)}</Texto> },
                   { titulo: "Situação", celula: (t) => <Texto cor={t.arquivada ? "textoSuave" : "texto"}>{t.arquivada ? "Arquivada" : "Ativa"}</Texto> },
                 ]}
-                cartao={(t) => (<><Texto variante="corpoForte">{t.nomeExibido}</Texto><Texto cor="textoSuave">{t.serieNome}{t.turno ? ` · ${t.turno}` : ""} · {lotacao(t)}{t.arquivada ? " · arquivada" : ""}</Texto></>)} />
+                cartao={(t) => (<><Texto variante="corpoForte">{t.nomeExibido}</Texto><Texto cor="textoSuave">{[t.serieNome, t.turno, lotacao(t)].filter(Boolean).join(" · ")}{t.arquivada ? " · arquivada" : ""}</Texto></>)} />
               <Paginador pagina={pagina} tamanho={dados.pageSize ?? 25} total={dados.total ?? itens.length} onMudar={setPagina} />
             </>
           )) : null}

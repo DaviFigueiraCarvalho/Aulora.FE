@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { espaco, raio } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
 import { Botao, type VarianteBotao } from "./Botao";
@@ -17,7 +17,7 @@ export interface DialogoProps {
 /** Diálogo modal: só para o que exige decisão ou foco protegido. Botão voltar do Android e toque no véu fecham. */
 export function Dialogo({ aberto, titulo, onFechar, children, acoes }: DialogoProps) {
   const t = useTema();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   return (
     <Modal visible={aberto} transparent animationType="fade" onRequestClose={onFechar} statusBarTranslucent>
       <Pressable onPress={onFechar} accessibilityLabel="Fechar" style={{ flex: 1, backgroundColor: t.veu, alignItems: "center", justifyContent: "center", padding: espaco.lg }}>
@@ -25,10 +25,11 @@ export function Dialogo({ aberto, titulo, onFechar, children, acoes }: DialogoPr
           onPress={() => {}}
           accessibilityViewIsModal
           accessibilityLabel={titulo}
-          style={{ width: Math.min(width - espaco.lg * 2, 440), backgroundColor: t.superficie, borderRadius: raio.lg, padding: espaco.xl, gap: espaco.lg, boxShadow: t.elevacao.modal }}
+          style={{ width: Math.min(width - espaco.lg * 2, 440), maxHeight: height - espaco.lg * 2, backgroundColor: t.superficie, borderRadius: raio.lg, padding: espaco.xl, gap: espaco.lg, boxShadow: t.elevacao.modal }}
         >
           <Texto variante="subtitulo" accessibilityRole="header">{titulo}</Texto>
-          {children}
+          {/* Conteúdo longo rola; título e ações ficam sempre visíveis. */}
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: espaco.lg }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
           {acoes ? <View style={{ flexDirection: "row", justifyContent: "flex-end", flexWrap: "wrap", gap: espaco.sm }}>{acoes}</View> : null}
         </Pressable>
       </Pressable>

@@ -21,7 +21,7 @@ test("chamada: todos presentes, marca uma falta e confirma", async ({ page }) =>
   await page.waitForURL("**/professor/aula/7*");
   await expect(page.getByText("2 presentes · 0 faltas")).toBeVisible();
   await page.getByRole("button", { name: /Bruno Lima: .*marcar falta/ }).click();
-  await expect(page.getByText("1 presentes · 1 falta")).toBeVisible();
+  await expect(page.getByText("1 presente · 1 falta")).toBeVisible();
   await page.getByRole("button", { name: "Confirmar chamada" }).click();
   await expect(page.getByText("Chamada confirmada.")).toBeVisible();
   expect(enviado!.registros.find((x) => x.matriculaId === 12)?.situacao).toBe("Falta");

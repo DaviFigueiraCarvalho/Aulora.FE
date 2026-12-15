@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { mensagemDeErro } from "@/api/client";
 import { consultarMapao, corrigirNotaGestao, exportarMapao, fecharPeriodo, lancarMediaDireta, lancarNota, reabrirPeriodo, type FormatoExportacao, type Mapao as MapaoDados } from "@/api/mapao";
 import { desfazerNota, listarAvaliacoes, listarNotas, type Avaliacao, type Nota } from "@/api/professor";
@@ -185,9 +185,9 @@ export function Mapao({ perfil, turmaIdInicial }: { perfil: Perfil; turmaIdInici
   const mostrarFiltros = largo || filtros || !turmaId;
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.fundo }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.fundo }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
       <View style={{ padding: largo ? espaco.xl : espaco.lg, gap: espaco.md, paddingBottom: espaco.md }}>
-        <Texto variante="titulo">Mapão</Texto>
+        <Texto variante="titulo">Lançamento de notas</Texto>
         {!largo && turmaId ? <Botao rotulo={filtros ? "Recolher filtros" : `Turma, disciplina e período: ${resumoFiltros || "escolher"}`} variante="secundario" onPress={() => setFiltros((f) => !f)} /> : null}
         {mostrarFiltros ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.md }}>
@@ -227,7 +227,7 @@ export function Mapao({ perfil, turmaIdInicial }: { perfil: Perfil; turmaIdInici
         {avisoGrade ? <Superficie tom="alt" accessibilityRole="alert"><Texto>{avisoGrade}</Texto><Botao rotulo="Entendi" variante="fantasma" onPress={() => setAvisoGrade(null)} /></Superficie> : null}
       </View>
 
-      <View style={{ flex: 1, minHeight: Math.min(320, alturaJanela / 2) }}>
+      <View style={{ height: Math.max(360, alturaJanela * 0.65) }}>
         {!turmaId ? <View style={{ padding: espaco.lg }}><Superficie><EstadoVazio titulo="Escolha uma turma" descricao="O mapão mostra notas, faltas e frequência de cada aluno no período." /></Superficie></View>
           : base.erro ? <View style={{ padding: espaco.lg }}><EstadoErro mensagem={base.erro} onTentar={base.recarregar} /></View>
           : base.dados && !esquema ? <View style={{ padding: espaco.lg }}><Superficie><EstadoVazio titulo="Esta turma ainda não tem períodos" descricao="A secretaria define os períodos (bimestres, trimestres) no calendário." /></Superficie></View>
@@ -259,6 +259,6 @@ export function Mapao({ perfil, turmaIdInicial }: { perfil: Perfil; turmaIdInici
       <ConfirmDialog aberto={acao?.tipo === "fechar"} titulo="Fechar período" rotuloConfirmar="Fechar período" carregando={fechando}
         mensagem={`Ao fechar ${periodo?.nome ?? "o período"}, ficam travados para todas as turmas deste esquema: lançar e corrigir notas, e registrar ou corrigir chamadas. Só a Direção pode reabrir, com justificativa. Confira o mapão antes de continuar.`}
         onCancelar={() => setAcao(null)} onConfirmar={() => { if (esquema && periodoId) void mudarPeriodo(() => fecharPeriodo(esquema.id!, periodoId), "Período fechado."); }} />
-    </View>
+    </ScrollView>
   );
 }

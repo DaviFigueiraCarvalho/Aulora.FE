@@ -83,14 +83,14 @@ export function Importacao() {
           <Linha><Escolha rotulo="O que importar" buscavel={false} valor={{ id: tipo, name: ROTULO_IMPORTACAO[tipo]!.rotulo }} buscar={async (p) => (p > 1 ? [] : TIPOS.map((x) => ({ id: x, name: ROTULO_IMPORTACAO[x]!.rotulo })))} onChange={(o) => { setTipo(o.id as TipoImportacao); setR(null); setErro(null); }} /></Linha>
           <Texto variante="legenda" cor="textoSuave">CSV em UTF-8, separado por vírgula, com os nomes das colunas na primeira linha. Colunas obrigatórias: {info.colunas}.</Texto>
           <Linha>
-            <Botao rotulo={arq ? "Trocar arquivo" : "Escolher arquivo"} variante="secundario" onPress={() => void escolher()} />
+            <Botao rotulo={arq ? "Trocar arquivo" : "Escolher arquivo"} icone="upload-file" variante="secundario" onPress={() => void escolher()} />
             {arq ? <Texto>{arq.nome}</Texto> : null}
           </Linha>
           <Texto variante="legenda" cor="textoSuave">Primeiro simulamos: nada é gravado até você confirmar.</Texto>
           {erro ? <Texto cor="erro" accessibilityLiveRegion="polite">{erro}</Texto> : null}
           <Linha>
-            <Botao rotulo="Simular importação" carregando={ocupado === "simular"} desabilitado={!arq || !!ocupado} onPress={() => void enviar(true)} />
-            {resumo?.podeConfirmar ? <Botao rotulo="Confirmar e gravar" variante="secundario" carregando={ocupado === "gravar"} desabilitado={!!ocupado} onPress={() => (r?.erros?.length ? setConfirmar(true) : void enviar(false))} /> : null}
+            <Botao rotulo="Simular importação" icone="play-arrow" carregando={ocupado === "simular"} desabilitado={!arq || !!ocupado} onPress={() => void enviar(true)} />
+            {resumo?.podeConfirmar ? <Botao rotulo="Confirmar e gravar" icone="check" variante="secundario" carregando={ocupado === "gravar"} desabilitado={!!ocupado} onPress={() => (r?.erros?.length ? setConfirmar(true) : void enviar(false))} /> : null}
           </Linha>
         </View>
       </Superficie>
@@ -100,7 +100,7 @@ export function Importacao() {
           <View style={{ gap: espaco.md }}>
             <Texto variante="subtitulo">Exportar todos os dados</Texto>
             <Texto cor="textoSuave">Um arquivo .zip com um CSV por assunto. Inclui CPF e dados de menores: guarde em local seguro e não envie por mensagem.</Texto>
-            <Linha><Botao rotulo="Exportar dados da escola" variante="secundario" carregando={ocupado === "exportar"} desabilitado={!!ocupado} onPress={() => void exportar()} /></Linha>
+            <Linha><Botao rotulo="Exportar dados da escola" icone="file-download" variante="secundario" carregando={ocupado === "exportar"} desabilitado={!!ocupado} onPress={() => void exportar()} /></Linha>
           </View>
         </Superficie>
       ) : null}

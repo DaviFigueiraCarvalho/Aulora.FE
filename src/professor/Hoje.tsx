@@ -1,21 +1,58 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { ErroApi, mensagemDeErro } from "@/api/client";
 import { aulasDoDia, criarAula, type Aula } from "@/api/professor";
 import { listarDisciplinas } from "@/api/pendente/turmaDisciplinas";
 import { obterTurma } from "@/api/secretaria";
 import { lerComCache } from "@/offline/motor";
-import { espaco, raio } from "@/theme/tokens";
-import { useTema } from "@/theme/ThemeProvider";
+import { espaco } from "@/theme/tokens";
 import { Botao, Campo, Dialogo, EstadoErro, EstadoVazio, Superficie, Tela, Texto } from "@/ui";
-import { anelFoco, type EstadoPressable } from "@/ui/estado";
 import { Escolha, Estado, buscaTurmas, useCarga, type Opcao } from "@/secretaria/comum";
 import { AvisoSemRede } from "./comum";
 import { horaCurta, isoLocal, lerHorario, proximaAula } from "./regras";
 
-export const irParaChamada = (r: ReturnType<typeof useRouter>, a: Aula, turmaNome?: string) =>
-  r.push(`/professor/aula/${a.id}?turmaId=${a.turmaId}&data=${a.data ?? ""}${turmaNome && turmaNome !== "Turma" ? `&nome=${encodeURIComponent(turmaNome)}` : ""}` as Href);
+export const irParaChamada = (r: ReturnType<typeof useRouter>, a: Aula, turmaNome?: string, disciplina?: string) =>
+  r.push(`/professor/aula/${a.id}?turmaId=${a.turmaId}&data=${a.data ?? ""}${turmaNome && turmaNome !== "Turma" ? `&nome=${encodeURIComponent(turmaNome)}` : ""}${disciplina ? `&disc=${encodeURIComponent(disciplina)}` : ""}` as Href);
+
+/** Nomes de disciplina por id, de uma lista cacheada (sem rota de detalhe). Ausente = undefined, nunca inventado. */
+export function useNomesDeDisciplina(aulas: readonly Aula[] | null) {
+  const { dados } = useCarga(async (s) => {
+    const todas = await lerComCache("disciplinas:todas", async () => {
+      const m: [number, string][] = [];
+      for (let p = 1; p <= 10; p++) {
+        const it = (await listarDisciplinas("", p, s)).items ?? [];
+        m.push(...it.map((d): [number, string] => [d.id!, d.nome ?? ""]));
+        if (it.length < 20) break;
+      }
+      return m;
+    });
+    return Object.fromEntries(todas) as Record<number, string>;
+  }, [aulas?.length ?? 0]);
+  return (id?: number) => (id ? dados?.[id] : undefined) || undefined;
+}
+
+/** Uma aula do dia: turma e disciplina em destaque, estado em texto, duas ações diretas (chamada e notas). */
+function LinhaAula({ aula, destaque, turma, disciplina, aoChamada, aoNotas }: { aula: Aula; destaque: boolean; turma: string; disciplina?: string; aoChamada: () => void; aoNotas: () => void }) {
+  const quem = `${turma}${disciplina ? `, ${disciplina}` : ""}`;
+  return (
+    <Superficie tom={destaque ? "suave" : "base"}>
+      <View style={{ gap: espaco.md }}>
+        <View style={{ flexDirection: "row", alignItems: "baseline", gap: espaco.md }}>
+          <Texto variante="subtitulo">{horaCurta(aula.horario)}</Texto>
+          <View style={{ flex: 1 }}>
+            <Texto variante="corpoForte" numberOfLines={2}>{turma}{disciplina ? ` · ${disciplina}` : ""}</Texto>
+            <Texto variante="legenda" cor={aula.chamadaFeita ? "sucesso" : "textoSuave"}>{aula.chamadaFeita ? "Chamada feita" : destaque ? "Próxima chamada" : "Sem chamada"}</Texto>
+          </View>
+        </View>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.md }}>
+          <Botao rotulo={aula.chamadaFeita ? "Corrigir chamada" : "Fazer a chamada"} variante={aula.chamadaFeita ? "secundario" : "primario"} onPress={aoChamada} descricao={`${aula.chamadaFeita ? "Corrigir" : "Fazer"} a chamada de ${quem}`} />
+          <Botao rotulo="Lançar notas" variante="secundario" onPress={aoNotas} descricao={`Lançar notas de ${quem}`} />
+        </View>
+      </View>
+    </Superficie>
+  );
+}
 
 /** Nomes de turma por id (uma busca por turma distinta). Nome ausente = sem nome, nunca inventado. */
 export function useNomesDeTurma(aulas: readonly Aula[] | null) {
@@ -29,7 +66,6 @@ export function useNomesDeTurma(aulas: readonly Aula[] | null) {
 }
 
 export function Hoje() {
-  const t = useTema();
   const r = useRouter();
   const hoje = isoLocal(new Date());
   const [nova, setNova] = useState(false);
@@ -37,7 +73,7 @@ export function Hoje() {
   const nomeDa = useNomesDeTurma(dados);
   const prox = dados ? proximaAula(dados, new Date()) : null;
   const ordenadas = [...(dados ?? [])].sort((a, b) => horaCurta(a.horario).localeCompare(horaCurta(b.horario)));
-  const resto = ordenadas.filter((a) => a.id !== prox?.id);
+  const nomeDisc = useNomesDeDisciplina(dados);
   const data = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -55,33 +91,14 @@ export function Hoje() {
           </Superficie>
         ) : (
           <>
-            {prox ? (
-              <Superficie tom="suave">
-                <View style={{ gap: espaco.md }}>
-                  <Texto variante="legenda" cor="textoSuave">{horaCurta(prox.horario)} · próxima chamada</Texto>
-                  <Texto variante="subtitulo">{nomeDa(prox.turmaId)}</Texto>
-                  <Botao rotulo="Fazer a chamada" onPress={() => irParaChamada(r, prox, nomeDa(prox.turmaId))} />
-                </View>
-              </Superficie>
-            ) : (
-              <Superficie><Texto variante="corpoForte">Todas as chamadas de hoje foram feitas.</Texto></Superficie>
-            )}
-            {resto.length > 0 ? (
-              <View style={{ gap: espaco.sm }}>
-                <Texto variante="rotulo" cor="textoSuave">Outras aulas de hoje</Texto>
-                <Superficie semPadding>
-                  {resto.map((a, i) => (
-                    <Pressable key={a.id} onPress={() => irParaChamada(r, a, nomeDa(a.turmaId))} accessibilityRole="button"
-                      accessibilityLabel={`${horaCurta(a.horario)}, ${nomeDa(a.turmaId)}, ${a.chamadaFeita ? "chamada feita" : "sem chamada"}`}
-                      style={(s: EstadoPressable) => [{ flexDirection: "row", alignItems: "center", gap: espaco.md, minHeight: 56, paddingHorizontal: espaco.lg, borderTopWidth: i ? 1 : 0, borderColor: t.borda, borderRadius: raio.md }, s.hovered && { backgroundColor: t.superficieAlt }, s.focused && anelFoco(t)]}>
-                      <Texto cor="textoSuave">{horaCurta(a.horario)}</Texto>
-                      <View style={{ flex: 1 }}><Texto variante="corpoForte">{nomeDa(a.turmaId)}</Texto></View>
-                      <Texto variante="rotulo" cor={a.chamadaFeita ? "sucesso" : "textoSuave"}>{a.chamadaFeita ? "Chamada feita" : "Sem chamada"}</Texto>
-                    </Pressable>
-                  ))}
-                </Superficie>
-              </View>
-            ) : null}
+            <View style={{ gap: espaco.md }}>
+              {ordenadas.map((a) => (
+                <LinhaAula key={a.id} aula={a} destaque={a.id === prox?.id} turma={nomeDa(a.turmaId)} disciplina={nomeDisc(a.disciplinaId)}
+                  aoChamada={() => irParaChamada(r, a, nomeDa(a.turmaId), nomeDisc(a.disciplinaId))}
+                  aoNotas={() => r.push(`/professor/turma/${a.turmaId}?disciplinaId=${a.disciplinaId}&disc=${encodeURIComponent(nomeDisc(a.disciplinaId) ?? "")}` as Href)} />
+              ))}
+            </View>
+            {!prox ? <Texto cor="textoSuave">Todas as chamadas de hoje foram feitas.</Texto> : null}
             <Botao rotulo="Registrar outra aula" variante="secundario" onPress={() => setNova(true)} />
           </>
         )

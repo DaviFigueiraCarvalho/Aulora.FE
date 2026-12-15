@@ -5,6 +5,8 @@ import { desfazerNota, listarAvaliacoes, listarNotas, type Avaliacao, type Esque
 import { listarEnturmados, obterEsquema, type Enturmado } from "@/api/secretaria";
 import { formatarNumero, lerNota } from "@/domain/media";
 import { enviarEscrita } from "@/escrita/enviar";
+import { lancarMediaDireta } from "@/api/mapao";
+import { NOME_MEDIA_DIRETA } from "@/mapao/regras";
 import { banco } from "@/offline/banco";
 import { chaveDoAlvo, lerComCache, registrar } from "@/offline/motor";
 import { useOnline } from "@/offline/useOnline";
@@ -37,7 +39,10 @@ export function Notas(ids: Ids) {
   }, [ids.avaliacaoId, ids.esquemaId]);
 
   if (erro || !dados) return <View style={{ padding: espaco.lg }}><Estado erro={erro} carregando rotulo="Carregando a lista de notas" onTentar={recarregar} /></View>;
-  const atual = dados.avaliacoes.find((a) => a.id === ids.avaliacaoId);
+  // avaliacaoId 0 = média direta do período: usa a avaliação "Média do período" se já existe; senão o servidor a cria no primeiro envio
+  const atual = ids.avaliacaoId === 0
+    ? dados.avaliacoes.find((a) => a.nome === NOME_MEDIA_DIRETA) ?? ({ id: 0, nome: NOME_MEDIA_DIRETA, valorMaximo: 10, peso: 1 } as Avaliacao)
+    : dados.avaliacoes.find((a) => a.id === ids.avaliacaoId);
   if (!atual) return <View style={{ padding: espaco.lg }}><EstadoErro titulo="Avaliação não encontrada" mensagem="Ela não está mais disponível neste período." onTentar={recarregar} /></View>;
   const periodo = (dados.esquema.periodos ?? []).find((p) => p.id === ids.periodoId);
   return <Lancamento key={ids.avaliacaoId} ids={ids} dados={{ ...dados, atual, periodoNome: periodo?.nome, fechado: periodo?.situacao === "Fechado" }} recarregar={recarregar} />;
@@ -60,6 +65,7 @@ function Lancamento({ dados, recarregar, ids }: { dados: Carregado; recarregar: 
   const online = useOnline();
   const { atual, fechado } = dados;
   const maximo = atual.valorMaximo ?? 10;
+  const media = ids.avaliacaoId === 0;
   const sync = useSync();
   // notas lançadas neste aparelho e ainda não confirmadas valem mais que o dado do servidor na tela
   const naFila = sync.itens.filter((i) => i.tipo === "Nota" && !i.remoto && i.alvo.startsWith(`nota:${atual.id}:`));
@@ -90,6 +96,12 @@ function Lancamento({ dados, recarregar, ids }: { dados: Carregado; recarregar: 
     if (lote.invalidos.length || lote.itens.length === 0) return;
     setOcupado(true); setErro(null);
     try {
+      if (media) { // média direta: o servidor só aceita online, sem fila
+        await enviarEscrita("Nota", () => lancarMediaDireta({ turmaId: ids.turmaId, disciplinaId: ids.disciplinaId, periodoId: ids.periodoId, medias: lote.itens.map((i) => ({ matriculaId: i.matriculaId, valor: i.valor, versaoEsperada: i.versaoEsperada })) }));
+        toast(lote.itens.length === 1 ? "Média salva." : `${lote.itens.length} médias salvas.`, "sucesso");
+        setRascunho({}); recarregar();
+        return;
+      }
       const rota = `/professor/notas/${atual.id}?turmaId=${ids.turmaId}&disciplinaId=${ids.disciplinaId}&periodoId=${ids.periodoId}&esquemaId=${ids.esquemaId}`;
       let onde: "aparelho" | "servidor" = "servidor";
       for (const it of lote.itens) {
@@ -117,7 +129,7 @@ function Lancamento({ dados, recarregar, ids }: { dados: Carregado; recarregar: 
         {fechado ? <Superficie tom="alt" accessibilityRole="alert"><Texto variante="corpoForte">Período fechado</Texto><Texto cor="textoSuave">{motivoDePeriodoFechado(dados.periodoNome)}</Texto></Superficie> : null}
         {alunos.length === 0 ? <Superficie><EstadoVazio titulo="Sem alunos na turma" descricao="Quando houver matrículas ativas, elas aparecem aqui." /></Superficie> : (
           <>
-            <Texto variante="legenda" cor="textoSuave">Média prévia: cálculo no aparelho. A média oficial é a do servidor.</Texto>
+            <Texto variante="legenda" cor="textoSuave">{media ? "Média direta: vale no lugar do cálculo por avaliações. Apagar a nota volta ao cálculo. Precisa de internet." : "Média prévia: cálculo no aparelho. A média oficial é a do servidor."}</Texto>
             <View style={{ gap: espaco.sm }}>
               {alunos.map((a, i) => {
                 const id = a.matriculaId!;
@@ -132,7 +144,7 @@ function Lancamento({ dados, recarregar, ids }: { dados: Carregado; recarregar: 
                       <View style={{ flex: 1 }}>
                         <Texto variante="corpoForte" numberOfLines={2}>{a.nome}</Texto>
                         <Texto variante="legenda" cor="textoSuave">
-                          {previa !== null ? `Média prévia ${formatarNumero(previa, CASAS)}${previa < p.notaMinima ? " · abaixo da mínima" : ""}` : "Sem média ainda"}
+                          {media ? (salva && !salva.anulada ? "Média lançada direto" : "Sem média direta") : previa !== null ? `Média prévia ${formatarNumero(previa, CASAS)}${previa < p.notaMinima ? " · abaixo da mínima" : ""}` : "Sem média ainda"}
                         </Texto>
                       </View>
                       <TextInput
@@ -177,7 +189,7 @@ function Lancamento({ dados, recarregar, ids }: { dados: Carregado; recarregar: 
           </Texto>
           <View style={{ flexDirection: "row", gap: espaco.sm }}>
             {foco !== null ? <Botao rotulo="Próximo" variante="secundario" onPress={() => proximo(foco)} /> : null}
-            <Botao rotulo={lote.itens.length > 1 ? `Salvar ${lote.itens.length} notas` : "Salvar nota"} onPress={() => void salvar()} carregando={ocupado} desabilitado={fechado || (!online && !banco.persistente) || lote.invalidos.length > 0 || lote.itens.length === 0} />
+            <Botao rotulo={lote.itens.length > 1 ? `Salvar ${lote.itens.length} ${media ? "médias" : "notas"}` : media ? "Salvar média" : "Salvar nota"} onPress={() => void salvar()} carregando={ocupado} desabilitado={fechado || (!online && (media || !banco.persistente)) || lote.invalidos.length > 0 || lote.itens.length === 0} />
           </View>
         </Rodape>
         <View style={{ height: ins.bottom }} />

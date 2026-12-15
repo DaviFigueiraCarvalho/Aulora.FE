@@ -14,7 +14,7 @@ function Pix({ codigo }: { codigo: string }) {
     <View style={{ gap: espaco.xs }}>
       <Texto variante="legenda" cor="textoSuave">Pix copia e cola</Texto>
       <Texto selectable variante="legenda" numberOfLines={3}>{codigo}</Texto>
-      <Linha><Botao rotulo="Copiar código Pix" variante="secundario" onPress={() => void setStringAsync(codigo).then(() => toast("Código copiado.", "sucesso"))} /></Linha>
+      <Linha><Botao rotulo="Copiar código Pix" icone="content-copy" variante="secundario" onPress={() => void setStringAsync(codigo).then(() => toast("Código copiado.", "sucesso"))} /></Linha>
     </View>
   );
 }

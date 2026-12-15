@@ -16,6 +16,7 @@ export function Auditoria() {
   const [pagina, setPagina] = useState(1);
   const [f, setF] = useState({ q: "", entidade: "", acao: "", de: "", ate: "" });
   const [aberto, setAberto] = useState<RegistroAuditoria | null>(null);
+  const [filtros, setFiltros] = useState(false);
   const d = useDebounce(f);
   const de = d.de.length === 10 ? dataBrParaIso(d.de) : null;
   const ate = d.ate.length === 10 ? dataBrParaIso(d.ate) : null;
@@ -28,11 +29,14 @@ export function Auditoria() {
       <Texto variante="titulo">Auditoria</Texto>
       <Linha gap={espaco.md}>
         <View style={{ flexGrow: 2, flexBasis: 220 }}><Campo rotulo="Buscar" value={f.q} onChangeText={set("q")} autoCapitalize="none" /></View>
+        <Botao rotulo={filtros ? "Menos filtros" : "Filtros"} icone="filter-list" variante="fantasma" onPress={() => setFiltros((v) => !v)} />
+      </Linha>
+      {filtros ? <Linha gap={espaco.md}>
         <View style={{ flexGrow: 1, flexBasis: 140 }}><Campo rotulo="Entidade" ajuda="Ex.: User, Aluno" value={f.entidade} onChangeText={set("entidade")} autoCapitalize="none" /></View>
         <View style={{ flexGrow: 1, flexBasis: 140 }}><Campo rotulo="Ação" value={f.acao} onChangeText={set("acao")} autoCapitalize="none" /></View>
         <View style={{ flexGrow: 1, flexBasis: 120 }}><Campo rotulo="De" placeholder="dd/mm/aaaa" keyboardType="number-pad" value={f.de} onChangeText={(v) => set("de")(mascaraData(v))} erro={dataRuim(d.de, de)} /></View>
         <View style={{ flexGrow: 1, flexBasis: 120 }}><Campo rotulo="Até" placeholder="dd/mm/aaaa" keyboardType="number-pad" value={f.ate} onChangeText={(v) => set("ate")(mascaraData(v))} erro={dataRuim(d.ate, ate)} /></View>
-      </Linha>
+      </Linha> : null}
       <Estado erro={erro} carregando={dados === null} onTentar={recarregar} rotulo="Carregando a auditoria" />
       {dados && !erro ? (itens.length === 0 ? <EstadoVazio titulo="Nenhum registro encontrado" descricao="Mude os filtros ou o período." /> : (
         <>

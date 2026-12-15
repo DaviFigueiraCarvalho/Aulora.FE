@@ -130,7 +130,7 @@ function Emitir({ inicial, onEmitido }: { inicial: TipoDocumento; onEmitido: () 
         {avisos.length ? <View accessibilityLiveRegion="polite">{avisos.map((a) => <Texto key={a} cor="erro">{a}</Texto>)}</View> : null}
         {erro ?? per.erro ? <Texto cor="erro" accessibilityLiveRegion="polite">{erro ?? per.erro}</Texto> : null}
         <Texto variante="legenda" cor="textoSuave">O documento emitido fica congelado. Se algo mudar depois, é preciso emitir um novo.</Texto>
-        <Linha><Botao rotulo={`Emitir ${rotuloDoc(tipo).toLowerCase()}`} carregando={enviando} onPress={() => void emitir()} /></Linha>
+        <Linha><Botao rotulo={`Emitir ${rotuloDoc(tipo).toLowerCase()}`} icone="description" carregando={enviando} onPress={() => void emitir()} /></Linha>
       </View>
       {previa ? <Previa doc={previa} onFechar={() => setPrevia(null)} /> : null}
     </Superficie>
@@ -160,7 +160,7 @@ function Emitidos({ versao }: { versao: number }) {
             colunas={[
               { titulo: "Documento", flex: 3, celula: (d) => <Texto>{d.titulo}</Texto> },
               { titulo: "Emitido em", celula: (d) => <Texto cor="textoSuave">{quando(d.emitidoEmUtc)}</Texto> },
-              { titulo: "", alinharDireita: true, celula: (d) => <Botao rotulo="PDF" variante="fantasma" descricao={`Baixar PDF de ${d.titulo}`} carregando={ocupado === d.id} onPress={() => void entregar(d.id!, d.titulo)} /> },
+              { titulo: "", alinharDireita: true, celula: (d) => <Botao rotulo="PDF" icone="picture-as-pdf" variante="fantasma" descricao={`Baixar PDF de ${d.titulo}`} carregando={ocupado === d.id} onPress={() => void entregar(d.id!, d.titulo)} /> },
             ]}
             cartao={(d) => (<><Texto variante="corpoForte">{d.titulo}</Texto><Texto cor="textoSuave">{rotuloDoc(d.tipo)} · {quando(d.emitidoEmUtc)}</Texto></>)} />
           <Paginador pagina={pagina} tamanho={dados.pageSize ?? 15} total={dados.total ?? itens.length} onMudar={setPagina} />

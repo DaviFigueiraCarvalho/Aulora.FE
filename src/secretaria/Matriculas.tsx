@@ -153,8 +153,8 @@ export function EnturmadosDaTurma({ turmaId, anoId, versao = 0, onMudou }: { tur
   const feito = () => { setAcao(null); recarregar(); onMudou?.(); };
   const botoes = (e: Enturmado) => gere ? (
     <View style={{ flexDirection: "row", gap: espaco.sm, flexWrap: "wrap" }}>
-      <Botao rotulo="Remanejar" variante="secundario" descricao={`Remanejar ${e.nome}`} onPress={() => setAcao({ t: "remanejar", e })} />
-      <Botao rotulo="Cancelar" variante="fantasma" descricao={`Cancelar matrícula de ${e.nome}`} onPress={() => setAcao({ t: "cancelar", e })} />
+      <Botao rotulo="Remanejar" icone="swap-horiz" variante="secundario" descricao={`Remanejar ${e.nome}`} onPress={() => setAcao({ t: "remanejar", e })} />
+      <Botao rotulo="Cancelar matrícula" icone="person-remove" variante="fantasma" descricao={`Cancelar matrícula de ${e.nome}`} onPress={() => setAcao({ t: "cancelar", e })} />
     </View>
   ) : null;
   return (
@@ -169,10 +169,10 @@ export function EnturmadosDaTurma({ turmaId, anoId, versao = 0, onMudou }: { tur
             colunas={[
               { titulo: "Aluno", flex: 3, celula: (x) => <Texto variante="corpoForte" numberOfLines={1}>{x.nome}</Texto> },
               { titulo: "Na turma desde", celula: (x) => <Texto>{isoParaBr(x.inicio)}</Texto> },
-              { titulo: "Situação", celula: (x) => <Texto>{x.situacao}</Texto> },
-              { titulo: "", flex: 2, alinharDireita: true, celula: botoes },
+              { titulo: "Situação", celula: (x) => <Texto cor={x.situacao === "Ativo" ? "texto" : "aviso"}>{x.situacao}</Texto> },
+              { titulo: "", flex: 3, alinharDireita: true, celula: botoes },
             ]}
-            cartao={(x) => (<><Texto variante="corpoForte">{x.nome}</Texto><Texto cor="textoSuave">{x.situacao} · desde {isoParaBr(x.inicio)}</Texto>{botoes(x)}</>)} />
+            cartao={(x) => (<><Texto variante="corpoForte">{x.nome}</Texto><Texto cor="textoSuave">Na turma desde {isoParaBr(x.inicio)}</Texto>{x.situacao !== "Ativo" ? <Texto variante="rotulo" cor="aviso">{x.situacao}</Texto> : null}{botoes(x)}</>)} />
           <Paginador pagina={pagina} tamanho={dados.pageSize ?? 50} total={dados.total ?? itens.length} onMudar={setPagina} />
         </>
       )) : null}
@@ -194,7 +194,7 @@ export function Matriculas() {
     <Tela larga>
       <Linha>
         <View style={{ flexGrow: 1 }}><Texto variante="titulo">Matrículas</Texto></View>
-        {podeGerirSecretaria(funcoes) ? <Botao rotulo="Nova matrícula" onPress={() => setNova(true)} /> : null}
+        {podeGerirSecretaria(funcoes) ? <Botao rotulo="Nova matrícula" icone="how-to-reg" onPress={() => setNova(true)} /> : null}
       </Linha>
       <Estado erro={anos.erro} carregando={anos.carregando} onTentar={anos.recarregar} rotulo="Carregando anos letivos" />
       {anos.ano ? (

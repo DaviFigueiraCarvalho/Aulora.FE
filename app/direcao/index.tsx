@@ -1,2 +1,2 @@
-import { EmConstrucao } from "@/shell/Vazias";
-export default function Resultados() { return <EmConstrucao titulo="Resultados" />; }
+import { PainelSecretaria } from "@/gestao/Painel";
+export default function Painel() { return <PainelSecretaria perfil="direcao" />; }

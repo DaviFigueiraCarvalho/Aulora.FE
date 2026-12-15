@@ -93,10 +93,10 @@ export function Pagamentos() {
   const sit = (filtro?.id || undefined) as SituacaoPagamento | undefined;
   const { dados, erro, recarregar } = useCarga(async (s) => comNomes(await listarPagamentos({ situacao: sit, q: busca || undefined, page: pagina }, s), s), [sit, busca, pagina]);
   const itens = dados?.items ?? [];
-  const acao = (m: Mensalidade) => (m.situacao === "Pago" ? <Texto variante="legenda" cor="textoSuave">Pago em {dataBr(m.pagoEm)}</Texto> : <Botao rotulo="Registrar pagamento" variante="secundario" descricao={`Registrar pagamento de ${m.competencia}`} onPress={() => setPagando(m)} />);
+  const acao = (m: Mensalidade) => (m.situacao === "Pago" ? <Texto variante="legenda" cor="textoSuave">Pago em {dataBr(m.pagoEm)}</Texto> : <Botao rotulo="Registrar pagamento" icone="paid" variante="secundario" descricao={`Registrar pagamento de ${m.competencia}`} onPress={() => setPagando(m)} />);
   return (
     <Tela larga>
-      <Linha><View style={{ flexGrow: 1 }}><Texto variante="titulo">Pagamentos</Texto></View><Botao rotulo="Lançar mensalidade" onPress={() => setLancando(true)} /></Linha>
+      <Linha><View style={{ flexGrow: 1 }}><Texto variante="titulo">Pagamentos</Texto></View><Botao rotulo="Lançar mensalidade" icone="add" onPress={() => setLancando(true)} /></Linha>
       <Linha>
         <Escolha rotulo="Situação" buscavel={false} valor={filtro ?? FILTROS[0]!} onChange={(o) => { setFiltro(o); setPagina(1); }} buscar={async (p) => (p > 1 ? [] : FILTROS)} />
         <View style={{ flexGrow: 2, flexBasis: 240 }}><Campo rotulo="Buscar por aluno" value={q} onChangeText={(v) => { setQ(v); setPagina(1); }} /></View>

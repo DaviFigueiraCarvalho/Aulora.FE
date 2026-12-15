@@ -5,6 +5,11 @@ import { lerNota, mediaPeriodo, type NotaCalculo, type Parametros } from "@/doma
 
 // ---------- datas ----------
 export const isoLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** "2026-12-04" → "sexta-feira, 4 de dezembro"; vazio se a data não vier. */
+export function dataExtensa(iso?: string | null): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) : "";
+}
 export const horaCurta = (h?: string | null) => (h ?? "").slice(0, 5);
 /** "7:30", "07:30", "0730" → "07:30"; inválido → null. */
 export function lerHorario(t: string): string | null {

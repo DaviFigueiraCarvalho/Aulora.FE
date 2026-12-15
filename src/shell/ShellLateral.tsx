@@ -5,10 +5,10 @@ import type { Perfil } from "@/auth/permissoes";
 import { useCapacidade } from "@/config/ConfigProvider";
 import { breakpoints, espaco, raio } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
-import { Botao, Dialogo, Texto } from "@/ui";
+import { Botao, Dialogo, Icone, Texto } from "@/ui";
 import { alvoMinimo, anelFoco, type EstadoPressable } from "@/ui/estado";
 import { AreaAutenticada } from "./AreaAutenticada";
-import { caminho, INICIO, NAV, type ItemNav } from "./navegacao";
+import { caminho, ICONE_INICIO, INICIO, NAV, type ItemNav } from "./navegacao";
 
 type PerfilLateral = Exclude<Perfil, "professor">;
 
@@ -32,7 +32,7 @@ export function ShellLateral({ perfil }: { perfil: PerfilLateral }) {
 
 function Itens({ perfil, aoEscolher }: { perfil: PerfilLateral; aoEscolher?: () => void }) {
   const t = useTema();
-  const inicio: ItemNav = { secao: "", rotulo: INICIO[perfil] };
+  const inicio: ItemNav = { secao: "", rotulo: INICIO[perfil], icone: ICONE_INICIO[perfil] };
   return (
     <View accessibilityRole="menu" style={{ padding: espaco.md, gap: espaco.xs, borderRightWidth: aoEscolher ? 0 : 1, borderColor: t.borda, flex: 1 }}>
       {[inicio, ...NAV[perfil]].map((i) => <Item key={i.secao} perfil={perfil} item={i} aoEscolher={aoEscolher} />)}
@@ -53,9 +53,10 @@ function Item({ perfil, item, aoEscolher }: { perfil: PerfilLateral; item: ItemN
       accessibilityRole="menuitem"
       accessibilityState={{ selected: ativo }}
       onPress={() => { aoEscolher?.(); r.push(href as never); }}
-      style={(s: EstadoPressable) => [alvoMinimo, { justifyContent: "center", paddingHorizontal: espaco.md, borderRadius: raio.md,
+      style={(s: EstadoPressable) => [alvoMinimo, { flexDirection: "row", alignItems: "center", gap: espaco.md, paddingHorizontal: espaco.md, borderRadius: raio.md,
         backgroundColor: ativo ? t.principal : s.hovered || s.pressed ? t.principalSuave : "transparent" }, s.focused && anelFoco(t)]}
     >
+      <Icone name={item.icone} size={22} color={ativo ? t.sobrePrincipal : t.principalTexto} />
       <Texto variante="corpoForte" cor={ativo ? "sobrePrincipal" : "texto"}>{item.rotulo}</Texto>
     </Pressable>
   );

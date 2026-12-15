@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Esquema, Nota } from "@/api/professor";
-import { alternarFalta, definirMarca, esquemaDaTurma, lerHorario, marcasIniciais, montarLote, motivoDePeriodoFechado, parametrosDe, periodoAtual, previaDaMedia, proximaAula, registrosDaChamada, resumoDaChamada } from "./regras";
+import { dataExtensa, alternarFalta, definirMarca, esquemaDaTurma, lerHorario, marcasIniciais, montarLote, motivoDePeriodoFechado, parametrosDe, periodoAtual, previaDaMedia, proximaAula, registrosDaChamada, resumoDaChamada } from "./regras";
 
 const aula = (id: number, horario: string, chamadaFeita = false) => ({ id, horario, chamadaFeita });
 
@@ -82,4 +82,11 @@ describe("período", () => {
     expect(esquemaDaTurma([{ id: 2, segmentoId: 5 }], { serieId: 8, segmentoId: 6 })).toBeNull();
   });
   it("período fechado explica o motivo e quem reabre", () => expect(motivoDePeriodoFechado("1º Bim")).toMatch(/fechado.*reabertura à Direção/));
+});
+
+describe("dataExtensa", () => {
+  it("formata a data ISO e devolve vazio sem data", () => {
+    expect(dataExtensa("2026-12-04")).toMatch(/4 de dezembro/);
+    expect(dataExtensa(undefined)).toBe("");
+  });
 });
