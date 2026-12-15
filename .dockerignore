@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-producao
+test-results
+.env
+.env.*
+!.env.example
+.expo
+e2e

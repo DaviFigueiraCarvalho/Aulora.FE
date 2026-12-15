@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Image, KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEscola } from "@/escola/EscolaProvider";
+import { logoDaEscola } from "@/theme/escola";
 import { breakpoints, espaco } from "@/theme/tokens";
 import { useTema } from "@/theme/ThemeProvider";
 import { Texto } from "@/ui";
@@ -13,7 +14,7 @@ export function Entrada({ titulo, children }: { titulo: string; children: ReactN
   const ins = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const largo = width >= breakpoints.largo;
-  const logo = tema?.logoUrl?.startsWith("https://") ? tema.logoUrl : null;
+  const logo = logoDaEscola(tema);
   const marca = (
     <View style={{ backgroundColor: t.principal, padding: largo ? espaco.xxxl : espaco.xl, paddingTop: (largo ? espaco.xxxl : espaco.xl) + ins.top, flex: largo ? 1 : undefined, justifyContent: largo ? "flex-end" : "flex-start", gap: espaco.md }}>
       {logo ? <Image source={{ uri: logo }} accessibilityLabel={`Logo de ${tema?.nome ?? "escola"}`} accessibilityIgnoresInvertColors style={{ width: 56, height: 56 }} resizeMode="contain" /> : null}

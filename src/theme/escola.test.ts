@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolverEsquema, resolverMarca } from "./escola";
+import { logoDaEscola, resolverEsquema, resolverMarca } from "./escola";
 
 const amb = { principal: "#087F83", destaque: "#FFFFFF" };
 describe("tema da escola", () => {
@@ -18,5 +18,13 @@ describe("tema da escola", () => {
     expect(resolverEsquema("sistema", null)).toBe("light");
     expect(resolverEsquema("claro", "dark")).toBe("light");
     expect(resolverEsquema("escuro", "light")).toBe("dark");
+  });
+});
+
+describe("logo da escola", () => {
+  it("API vence o ambiente; só https; sem nada, null", () => {
+    expect(logoDaEscola({ logoUrl: "https://a/x.png" }, "https://env/l.png")).toBe("https://a/x.png");
+    expect(logoDaEscola(null, "https://env/l.png")).toBe("https://env/l.png");
+    expect(logoDaEscola({ logoUrl: "http://a/x.png" }, "")).toBeNull();
   });
 });
